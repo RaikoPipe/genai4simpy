@@ -519,7 +519,7 @@ def detect_intra_case_concurrency(inst: pd.DataFrame, completed_cases: list[str]
         pc = per_case[per_case.index.isin(completed_cases)]
         out["overlapping_steps_per_completed_case"] = _r(float(pc.mean()), 3) if len(pc) else None
     out["guidance"] = ("If overlap is material (> ~0.3 steps per case), the next step of a case is "
-                       "requested before the previous one releases its resource (e.g. a transporter "
+                       "requested before the previous one releases its resource (e.g. a follow-up resource "
                        "is called while the machine still works). Model these steps as concurrent "
                        "SimPy processes (or request the next resource before releasing the current one), "
                        "not as a strictly sequential chain.") if out["share_steps_overlapping"] else \

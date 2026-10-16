@@ -65,8 +65,8 @@ class Distribution(_Lenient):
 
 
 class Resource(_Lenient):
-    name: str = Field(description="Concrete resource name as in the log, e.g. 'hbw_1'.")
-    resource_class: str = Field(description="Class / pool name, e.g. 'hbw'.")
+    name: str = Field(description="Concrete resource name as in the log, e.g. 'cell_1'.")
+    resource_class: str = Field(description="Class / pool name, e.g. 'cell'.")
     capacity: int = Field(1, ge=1)
 
 
@@ -158,12 +158,14 @@ SECTION_MODELS: dict[str, Any] = {
 
 # Compact shape examples, shown in the write tool's description and on validation errors.
 SECTION_EXAMPLES: dict[str, str] = {
-    "window": '{"t0": "2021-07-01T18:48:23+00:00", "horizon_s": 5461.5, "terminal_activity": "/x/store", "first_activity": "/x/unload"}',
-    "resources": '[{"name": "hbw_1", "resource_class": "hbw", "capacity": 1}, ...]  (a LIST, one entry per concrete resource)',
-    "activities": '[{"name": "/ov/burn", "eligible_resources": ["ov_1", "ov_2"], "duration": {"family": "lognorm", "params": {"s": 0.2, "loc": 0, "scale": 30}, "mean": 30.5, "n": 32, "source": "fit_activity_durations"}, "failure_probability": 0.0, "on_failure": "retry"}, ...]',
-    "variants": '[{"name": "WF_101", "probability": 0.11, "steps": [{"activity": "/hbw/unload", "resources": {"hbw_2": 1.0}}, {"activity": "/ov/burn", "resources": {"ov_1": 1.0}, "concurrent_with_previous": true}], "early_exit_probability": 0.5, "early_exit_after_n_steps": {"12": 1.0}}, ...]',
-    "arrivals": '{"model": "two_regime_bursts", "burst_size": {"family": "categorical", "values": [1, 2], "probs": [0.5, 0.5], "source": "..."}, "intra_burst_iat": {...}, "inter_burst_gap": {...}, "initial_burst": {"family": "constant", "params": {"value": 8}} (optional)}  or  {"model": "renewal", "interarrival": {...}}  or  {"model": "wip_controlled", "interarrival": {...}, "wip_cap": 4}',
-    "control_policies": '{"queue_discipline": {"hbw": "priority", "vgr": "fifo"}, "priority_order": {"hbw": ["/hbw/store_empty_bucket", "/hbw/unload"]}, "release_rule": "open", "intra_case_concurrency": "...", "evidence": {"hbw_fifo_agreement": 0.51}}',
+    # Neutral toy job shop — deliberately unrelated to any evaluation dataset (no leakage of
+    # target-system names, numbers or discovered policies into the prompts).
+    "window": '{"t0": "2000-01-01T00:00:00+00:00", "horizon_s": 3600.0, "terminal_activity": "/ship", "first_activity": "/receive"}',
+    "resources": '[{"name": "cell_1", "resource_class": "cell", "capacity": 1}, ...]  (a LIST, one entry per concrete resource)',
+    "activities": '[{"name": "/cut", "eligible_resources": ["cell_1", "cell_2"], "duration": {"family": "gamma", "params": {"a": 4.0, "loc": 0, "scale": 2.5}, "mean": 10.0, "n": 40, "source": "fit_activity_durations"}, "failure_probability": 0.0, "on_failure": "retry"}, ...]',
+    "variants": '[{"name": "ORDER_A", "probability": 0.5, "steps": [{"activity": "/receive", "resources": {"dock_1": 1.0}}, {"activity": "/cut", "resources": {"cell_1": 0.7, "cell_2": 0.3}, "concurrent_with_previous": false}], "early_exit_probability": 0.1, "early_exit_after_n_steps": {"1": 1.0}}, ...]',
+    "arrivals": '{"model": "two_regime_bursts", "burst_size": {"family": "categorical", "values": [1, 2], "probs": [0.6, 0.4], "source": "..."}, "intra_burst_iat": {...}, "inter_burst_gap": {...}, "initial_burst": {...} (optional)}  or  {"model": "renewal", "interarrival": {...}}  or  {"model": "wip_controlled", "interarrival": {...}, "wip_cap": 3}',
+    "control_policies": '{"queue_discipline": {"cell": "fifo", "dock": "priority"}, "priority_order": {"dock": ["/ship", "/receive"]}, "release_rule": "open", "intra_case_concurrency": "none", "evidence": {"dock_fifo_agreement": 0.7}}',
     "initial_state": '{"wip_at_start": 0, "cases_in_progress": [], "excluded_from_estimation": ["<case id>", ...]}',
     "assumptions": '["text", ...]  (a LIST of strings)',
 }
@@ -181,14 +183,30 @@ SECTION_OWNERS: dict[str, list[str]] = {
 }
 
 
+class EvidenceOverrideError(ValueError):
+    """A spec write would contradict the discovery evidence without a justification."""
+
+    def __init__(self, deviations: list[str]):
+        super().__init__("; ".join(deviations))
+        self.deviations = deviations
+
+
 class SpecStore:
-    """JSON-file backed spec with per-section validation and history."""
+    """JSON-file backed spec with per-section validation and history.
+
+    Optional evidence guard (binding tool evidence): ``guard(spec) -> list[str]`` lists the
+    spec's deviations from the discovery evidence. A write that ADDS deviations is rejected
+    unless a justification is given; justified overrides are recorded in ``assumptions`` and
+    passed to ``decision_logger(deviation, justification, source)``.
+    """
 
     _thread_lock = threading.RLock()
 
-    def __init__(self, reports_dir: str):
+    def __init__(self, reports_dir: str, guard=None, decision_logger=None):
         self.path = os.path.join(os.getcwd(), reports_dir, SPEC_FILE)
         self.rel_path = os.path.join(reports_dir, SPEC_FILE)
+        self.guard = guard
+        self.decision_logger = decision_logger
 
     @contextmanager
     def _locked(self):
@@ -219,7 +237,8 @@ class SpecStore:
     def get(self, section: str) -> Any:
         return self.load().get(section)
 
-    def put(self, section: str, value: Any, author: str) -> Any:
+    def put(self, section: str, value: Any, author: str, justification: str | None = None,
+            source: str | None = None) -> Any:
         from pydantic import TypeAdapter
 
         if section not in SECTION_MODELS:
@@ -228,6 +247,21 @@ class SpecStore:
         dumped = TypeAdapter(SECTION_MODELS[section]).dump_python(validated, mode="json", exclude_none=True)
         with self._locked():
             spec = self.load()
+            if self.guard is not None:
+                before = set(self.guard(spec))
+                new = [d for d in self.guard({**spec, section: dumped}) if d not in before]
+                if new and not (justification and justification.strip()):
+                    raise EvidenceOverrideError(new)
+                if new:
+                    notes = spec.get("assumptions", []) if section != "assumptions" else dumped
+                    notes = list(notes) + [f"[evidence override, source={source or 'unspecified'}] {d} — "
+                                           f"justification: {justification}" for d in new]
+                    spec["assumptions"] = notes
+                    if section == "assumptions":
+                        dumped = notes
+                    for d in new:
+                        if self.decision_logger:
+                            self.decision_logger(d, justification, source)
             spec[section] = dumped
             spec.setdefault("_provenance", {})[section] = {
                 "author": author, "written_at": datetime.now(timezone.utc).isoformat()}
@@ -288,14 +322,18 @@ def make_spec_tools(store: SpecStore, agent_name: str, writable: list[str] | Non
         "against the section schema; on error nothing is written and the validation message "
         "is returned. merge=True updates instead of replacing: list sections are merged by "
         "`name` (same name replaced, new names appended), dict sections key by key. Prefer the "
-        "draft_* tools for whole sections; use this tool for corrections. Otherwise the "
+        "draft_* tools for whole sections; use this tool for corrections. Writes that contradict "
+        "the discovery evidence are rejected unless you pass `justification` (why the evidence "
+        "is wrong here) and `justification_source` ('user' | 'context_file' | 'tool_evidence' | "
+        "'self_answered'); justified overrides are logged. Otherwise the "
         "validation message "
         f"is returned. You may write: {', '.join(writable)}. Copy numbers verbatim from tool "
         "results and set `source` on every distribution. Never include observed case ids or "
         "timestamps as model inputs (no trace replay). Shapes:\n"
         + "\n".join(f"- {s}: {SECTION_EXAMPLES[s]}" for s in writable)
     ))
-    def write_spec_section(section: str, content: dict | list | str, merge: bool = False) -> str:
+    def write_spec_section(section: str, content: dict | list | str, merge: bool = False,
+                           justification: str | None = None, justification_source: str | None = None) -> str:
         if section not in schemas:
             return f"Error: you may only write sections {writable}; '{section}' is owned by another phase."
         if isinstance(content, str):
@@ -317,7 +355,9 @@ def make_spec_tools(store: SpecStore, agent_name: str, writable: list[str] | Non
             elif isinstance(current, dict) and isinstance(content, dict):
                 content = {**current, **content}
         try:
-            store.put(section, content, author=agent_name)
+            store.put(section, content, author=agent_name, justification=justification, source=justification_source)
+        except EvidenceOverrideError as exc:
+            return override_rejection(section, exc.deviations)
         except ValidationError as exc:
             errs = "\n".join(f"- {'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:10])
             return (f"Validation error in section '{section}' — nothing written:\n{errs}\n"
@@ -330,6 +370,13 @@ def make_spec_tools(store: SpecStore, agent_name: str, writable: list[str] | Non
 
     tools.append(write_spec_section)
     return tools
+
+
+def override_rejection(section: str, deviations: list[str]) -> str:
+    return (f"Rejected: writing '{section}' would contradict the discovery evidence:\n- "
+            + "\n- ".join(deviations)
+            + "\nFollow the evidence, or repeat the call with `justification` (why the evidence does not "
+              "apply) and `justification_source`. Overrides are logged as modelling decisions.")
 
 
 def make_spec_status_tool(store: SpecStore):

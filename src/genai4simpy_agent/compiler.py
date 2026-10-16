@@ -208,9 +208,20 @@ if __name__ == "__main__":
 
 def compile_spec(spec: dict[str, Any]) -> str:
     """Return the source of a contract-v2 SimPy model implementing ``spec``."""
+    from pydantic import TypeAdapter, ValidationError
+
+    from src.genai4simpy_agent.spec import SECTION_MODELS
+
     missing = [s for s in ("resources", "activities", "variants", "arrivals") if s not in spec]
     if missing:
         raise ValueError(f"spec incomplete, missing sections: {missing}")
+    for sec, val in spec.items():  # specs written before stricter validation may be malformed
+        if sec in SECTION_MODELS:
+            try:
+                TypeAdapter(SECTION_MODELS[sec]).validate_python(val)
+            except ValidationError as exc:
+                errs = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:5])
+                raise ValueError(f"spec section '{sec}' is not compilable: {errs}") from None
     data = {k: v for k, v in spec.items() if k not in _DROP_SECTIONS}
     if "initial_state" in data:
         data["initial_state"] = {k: v for k, v in data["initial_state"].items() if k != "excluded_from_estimation"}

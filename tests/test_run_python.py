@@ -23,3 +23,22 @@ def test_spec_store_parallel_writes(tmp_path, monkeypatch):
         list(ex.map(put, enumerate(secs)))
     spec = json.load(open(st.path))
     assert {"assumptions", "resources"} <= set(spec)
+
+
+def test_telemetry_counts_streamed_usage(tmp_path, monkeypatch):
+    import json, os
+    from langchain_core.messages import AIMessageChunk
+    from src.telemetry import Telemetry
+    monkeypatch.setenv("GENAI_SKIP_DEFAULT_INIT", "1")
+    monkeypatch.setenv("LLM_BASE_URL", "http://localhost:1/v1")
+    import agent
+    model, _ = agent.make_model("x", "http://localhost:1/v1", "k")
+    assert model.stream_usage is True          # usage must be requested for streamed responses
+    tel = Telemetry(str(tmp_path))
+    tel.model_start("r1")
+    tel.model_end("r1", "coder", AIMessageChunk(content="", usage_metadata={
+        "input_tokens": 100, "output_tokens": 40, "total_tokens": 140,
+        "output_token_details": {"reasoning": 30}}))
+    tel.close()
+    t = json.load(open(os.path.join(tmp_path, "telemetry.json")))["totals"]
+    assert (t["input_tokens"], t["output_tokens"], t["reasoning_tokens"]) == (100, 40, 30)

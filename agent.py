@@ -67,7 +67,8 @@ from src.data_extraction_tools.routing import make_routing_tool
 from src.genai4simpy_agent.spec import SpecStore, make_spec_tools, make_spec_status_tool
 from src.genai4simpy_agent.verification import make_verification_tools
 from src.genai4simpy_agent.compiler import make_compile_tool
-from src.genai4simpy_agent.spec_drafting import make_drafting_tools, make_deviation_tool
+from src.genai4simpy_agent.spec_drafting import (make_drafting_tools, make_deviation_tool,
+                                                 spec_evidence_deviations)
 from src.genai4simpy_agent.tools import (
     make_run_python,
     make_write_report,
@@ -508,6 +509,7 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
     model, gen_settings = make_model(model_name, endpoint["base_url"], endpoint["api_key"])
     model_info = {"name": model_name, "base_url": endpoint["base_url"], "checkpoint": endpoint.get("model_repo"),
                   "codegen_mode": CODEGEN_MODE,
+                  "evidence_policy": os.getenv("EVIDENCE_POLICY", "binding"),
                   "context_clear_trigger_tokens": int(os.getenv("CONTEXT_CLEAR_TRIGGER", "40000")),
                   "run_python_limit_per_subagent_call": int(os.getenv("RUN_PYTHON_LIMIT", "8")),
                   "server_job": endpoint.get("job"), "generation": gen_settings,
@@ -517,7 +519,22 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
     _backend = FilesystemBackend(root_dir=os.path.join(os.getcwd(), run_dir), virtual_mode=True)
 
     # ---- shared state: spec store and providers for the deterministic tools ----
-    store = SpecStore(reports_dir)
+    hitl_log = os.path.join(reports_dir, "hitl_log.jsonl")
+    evidence_policy = os.getenv("EVIDENCE_POLICY", "binding")
+
+    def _log_override(deviation: str, justification: str, source: str | None) -> None:
+        with open(os.path.join(os.getcwd(), hitl_log), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "agent": "spec-guard",
+                                "question": f"Evidence override: {deviation}", "answer": justification,
+                                "source": source or "unspecified", "category": "modelling_decision",
+                                "evidence": "check_spec_against_evidence"}) + "\n")
+
+    # Binding tool evidence (default): writes that contradict the discovery evidence need a
+    # logged justification. EVIDENCE_POLICY=advisory disables the guard (ablation).
+    store = SpecStore(reports_dir,
+                      guard=(lambda spec: spec_evidence_deviations(spec, evidence_dir))
+                      if evidence_policy == "binding" else None,
+                      decision_logger=_log_override)
     schema_provider = lambda: store.get("log_schema")
 
     def censoring_provider():
@@ -533,7 +550,6 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
 
     discovery = {t.name: t for t in make_discovery_tools(df, schema_provider, evidence_dir)}
     verification = make_verification_tools(sim_dir, df, schema_provider, store.load, evidence_dir)
-    hitl_log = os.path.join(reports_dir, "hitl_log.jsonl")
     paths = {"SIM_FILE": os.path.join(sim_dir, "simulation.py"),
              "MAX_CONCURRENT": str(max_concurrent_extraction_units)}
 
@@ -557,6 +573,8 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
         return mw + (extra or [])
 
     built: dict[str, CompiledSubAgent] = {}
+    # Every system prompt and tool description the model can see (for the leakage audit).
+    audit: dict[str, dict] = {}
 
     def _build(name: str, description: str, prompt: str, tools: list, filesystem: bool = True,
                extra_mw: list | None = None) -> CompiledSubAgent:
@@ -564,6 +582,9 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
         framework = {"write_todos"} | ({"read_file", "write_file", "edit_file", "ls", "glob", "grep"} if filesystem else set()) \
             | ({"task"} if extra_mw else set())
         assert_prompt_tools(name, prompt, {t.name for t in tools}, framework)
+        audit[name] = {"prompt": prompt, "tools": {t.name: (t.description or "") + json.dumps(
+            t.args_schema.model_json_schema() if hasattr(t.args_schema, "model_json_schema") else t.args)
+            for t in tools}}
         graph = create_agent(model=model, tools=tools, system_prompt=prompt, name=name,
                              middleware=_middleware(filesystem, extra_mw)).with_config({"recursion_limit": RECURSION_LIMIT})
         built[name] = CompiledSubAgent(name=name, description=description, runnable=graph)
@@ -685,6 +706,8 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
         make_log_decision_tool(hitl_log, "orchestrator"),
     ]
     assert_prompt_tools("orchestrator", orchestrator_prompt, {t.name for t in orchestrator_tools}, FRAMEWORK_TOOLS)
+    audit["orchestrator"] = {"prompt": orchestrator_prompt,
+                             "tools": {t.name: (t.description or "") for t in orchestrator_tools}}
     phase_agents = [n for n in built if n != "simpy-deep-coding-agent"]
     main_agent = create_deep_agent(
         model=model,
@@ -701,6 +724,7 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
         "run_dir": run_dir,
         "experiment_results_dir": ctx["experiment_results_dir"],
         "model_info": model_info,
+        "audit": audit,
     }
 
 

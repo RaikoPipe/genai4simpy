@@ -33,9 +33,9 @@ SCHEMA = LogSchema(case_col="case", activity_col="concept:name", resource_col="o
 BLOCKS = ["A", "B", "C"]
 
 
-def build_spec(block: str, arm: str) -> dict:
+def build_spec(block: str, arm: str, csv_path: str | None = None) -> dict:
     """Spec from the same drafting functions the agents' draft_* tools use, with fixed decisions."""
-    df = pd.read_csv(f"data/fischertechnik_lab_{block}/block-{block}.csv")
+    df = pd.read_csv(csv_path or f"data/fischertechnik_lab_{block}/block-{block}.csv")
     inst, meta = build_instances(df, SCHEMA)
     full = arm == "discovery"
     spec, _ = topology_sections(inst, meta["T"], meta["t0"],

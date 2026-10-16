@@ -132,7 +132,8 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
     """Return the drafting tools an agent may use, according to its spec sections."""
     from langchain_core.tools import tool
 
-    from src.genai4simpy_agent.spec import SECTION_OWNERS, _cross_check, render_spec_markdown  # noqa: F401
+    from src.genai4simpy_agent.spec import (SECTION_OWNERS, EvidenceOverrideError, _cross_check,
+                                            override_rejection)
 
     owned = set(SECTION_OWNERS.get(agent_name, []))
 
@@ -150,7 +151,9 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
         @tool
         def draft_topology_spec(concurrent_pairs: list[list[str]] | None = None,
                                 priority_classes: list[str] | None = None,
-                                include_early_exits: bool = True) -> dict:
+                                include_early_exits: bool = True,
+                                justification: str | None = None,
+                                justification_source: str | None = None) -> dict:
             """
             Write spec sections window, resources, variants, control_policies and
             initial_state deterministically from the discovery evidence (censoring,
@@ -164,6 +167,9 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
                 priority_classes: resource classes served by activity priority instead of
                     FIFO. None = classes where test_dispatching_rules rejected FIFO.
                 include_early_exits: model cases stopping mid-process (default True).
+                justification: required when a decision contradicts the evidence (e.g. no
+                    early exits although cases stop mid-process); why the evidence does not apply.
+                justification_source: 'user' | 'context_file' | 'tool_evidence' | 'self_answered'.
 
             Returns a compact summary. Review it; correct single entries afterwards with
             write_spec_section(section, content, merge=True).
@@ -173,7 +179,10 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
                 secs, dec = topology_sections(inst, meta["T"], meta["t0"], concurrent_pairs,
                                               priority_classes, include_early_exits)
                 for sec, val in secs.items():
-                    store.put(sec, val, author=agent_name + " (draft_topology_spec)")
+                    store.put(sec, val, author=agent_name + " (draft_topology_spec)",
+                              justification=justification, source=justification_source)
+            except EvidenceOverrideError as exc:
+                return {"error": override_rejection("topology sections", exc.deviations)}
             except Exception as exc:
                 return {"error": f"{type(exc).__name__}: {exc}"}
             return {
@@ -206,6 +215,8 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
                 inst, _ = _inst()
                 acts = activities_section(inst, _excluded())
                 store.put("activities", acts, author=agent_name + " (draft_activities_spec)")
+            except EvidenceOverrideError as exc:
+                return {"error": override_rejection("activities", exc.deviations)}
             except Exception as exc:
                 return {"error": f"{type(exc).__name__}: {exc}"}
             return {"written": "activities",
@@ -216,7 +227,8 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
 
     if "arrivals" in owned:
         @tool
-        def draft_arrivals_spec(model: str | None = None) -> dict:
+        def draft_arrivals_spec(model: str | None = None, justification: str | None = None,
+                                justification_source: str | None = None) -> dict:
             """
             Write spec section `arrivals` deterministically from the case release times
             (first request per case; censored cases excluded).
@@ -224,11 +236,16 @@ def make_drafting_tools(df: pd.DataFrame, store, schema_provider, agent_name: st
             Args:
                 model: 'two_regime_bursts' or 'renewal'. None = two_regime_bursts when the
                        burst/gap decomposition finds two regimes, else renewal.
+                justification / justification_source: required only if the result contradicts
+                       the evidence (see write_spec_section).
             """
             try:
                 inst, _ = _inst()
                 arr = arrivals_section(inst, _excluded(), model)
-                store.put("arrivals", arr, author=agent_name + " (draft_arrivals_spec)")
+                store.put("arrivals", arr, author=agent_name + " (draft_arrivals_spec)",
+                          justification=justification, source=justification_source)
+            except EvidenceOverrideError as exc:
+                return {"error": override_rejection("arrivals", exc.deviations)}
             except Exception as exc:
                 return {"error": f"{type(exc).__name__}: {exc}"}
             return {"written": "arrivals", "model": arr["model"],

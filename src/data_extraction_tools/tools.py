@@ -751,7 +751,7 @@ def make_extract_processing_times(df: pd.DataFrame):
         Outliers are DETECTED and reported per group (Tukey far fences, k=3 by
         default) but NOT removed: long service times are real variability that the
         simulation must reproduce. Set ``remove_outliers=True`` only for a
-        documented data-quality defect (e.g. a sensor glitch producing 0.03 s), and
+        documented data-quality defect (e.g. a sensor glitch producing a near-zero duration), and
         state it in ``data_quality_reason``; the report must cite that reason.
 
         Args:

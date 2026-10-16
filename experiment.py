@@ -108,8 +108,10 @@ for this entire run — they override any contrary instructions in your system p
 4. Proceed autonomously through all phases (0–5) without stopping.
 
 === MANUFACTURING SYSTEM CONTEXT ===
-Use the following context as authoritative background knowledge when making decisions
-or answering questions that would otherwise require user input:
+Use the following context to answer questions that would otherwise require user input.
+It is authoritative for DATA SEMANTICS (what columns and values mean). Statements in it
+about how to MODEL the system are hypotheses: the deterministic tool evidence is binding,
+and overriding it requires a justification that the data do not contradict:
 
 {context}
 
@@ -272,8 +274,18 @@ def _write_budget_exhausted_report(run_dir: Path, run_name: str, error: str) -> 
 
 
 # --- Experiment Driver ---
+def _install_signal_handlers() -> None:
+    """Turn SIGTERM into SystemExit so an interrupted run still writes run_info.json."""
+    import signal
+
+    def _term(signum, frame):
+        raise SystemExit(f"signal {signum}")
+
+    signal.signal(signal.SIGTERM, _term)
+
+
 def run_experiment(data_path: str, num_replications: int, context: str, model_name:str,
-                   resume_run: str | None = None) -> None:
+                   resume_run: str | None = None, context_label: str | None = None) -> None:
     """Run ``num_replications`` replications back-to-back."""
     dataset_name = os.path.basename(os.path.dirname(data_path))
 
@@ -313,8 +325,15 @@ def run_experiment(data_path: str, num_replications: int, context: str, model_na
 
         log_path = experiment_results_dir / "terminal.log"
 
+        t_wall = time.perf_counter()
         try:
             elapsed, elapsed_str = asyncio.run(run_pipeline(agent, context, log_path=log_path))
+        except (KeyboardInterrupt, SystemExit) as exc:
+            # SIGTERM/SIGINT (see _install_signal_handlers): still record the run below.
+            status = "interrupted"
+            error = f"{type(exc).__name__}: {exc}"
+            tb = traceback.format_exc()
+            print(f"\n⛔ [Replication {i} INTERRUPTED] {error}")
         except GraphRecursionError as exc:
             # The agent exhausted its step budget (recursion_limit). This is a
             # recognized "stuck / budget exhausted" outcome rather than an opaque
@@ -339,6 +358,9 @@ def run_experiment(data_path: str, num_replications: int, context: str, model_na
                     f.write(f"\n❌ FAILED: {error}\n{tb}")
 
         finished_at = datetime.now(timezone.utc).isoformat()
+        if status != "success":  # run_pipeline did not return its timing
+            elapsed = time.perf_counter() - t_wall
+            elapsed_str = str(timedelta(seconds=int(elapsed)))
         tel_summary = telemetry.CURRENT.summary()
         telemetry.CURRENT.close()
         telemetry.CURRENT = None
@@ -363,10 +385,15 @@ def run_experiment(data_path: str, num_replications: int, context: str, model_na
             "telemetry_totals": tel_summary["totals"],
             "telemetry_events": tel_summary["event_counts"],
             "spec_sections": spec_sections,
+            "context_file": context_label,
+            "evaluation_report_written": (run_dir / "reports" / "evaluation_report.md").exists(),
+            "resumed": resume_run is not None,
         }
 
         with open(experiment_results_dir / "run_info.json", "w") as f:
             json.dump(run_info, f, indent=2)
+        with open(experiment_results_dir / "run_info_history.jsonl", "a") as f:  # one line per session
+            f.write(json.dumps(run_info) + "\n")
 
         _append_unified_log(run_info)
 
@@ -374,6 +401,8 @@ def run_experiment(data_path: str, num_replications: int, context: str, model_na
             display_results_for(run_dir)
         else:
             print(f"\n⚠️  Partial artifacts at {run_dir}")
+        if status == "interrupted":
+            break
 
 
 # --- CLI ---
@@ -418,10 +447,14 @@ if __name__ == "__main__":
 
     if args.context_file:
         context = Path(args.context_file).read_text()
+        context_label = args.context_file
     elif args.context is not None:
         context = args.context
+        context_label = "<inline>" if args.context else "<none>"
     else:
         context = USER_CONTEXT
+        context_label = "<built-in default>"
+    _install_signal_handlers()
 
     run_experiment(
         data_path=args.data_path,
@@ -429,5 +462,6 @@ if __name__ == "__main__":
         context=context,
         model_name=args.model_name,
         resume_run=args.resume_run,
+        context_label=context_label,
     )
 

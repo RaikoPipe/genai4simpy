@@ -82,8 +82,8 @@ on every distribution. Never type numbers from memory.
 
 _QUESTIONS = """\
 - Questions for the user: list under **QUESTIONS FOR USER** with no extra commentary. \
-Prefer questions that a tool result raised (e.g. "Waiting before hbw is not FIFO-consistent: \
-do in-process orders have priority over new orders?") over generic confirmations."""
+Prefer questions that a tool result raised (e.g. "Waiting at resource class X is not \
+FIFO-consistent: do some activities have priority?") over generic confirmations."""
 
 OUTPUT_CONTRACT = """\
 ## OUTPUT CONTRACT v2 (MANDATORY — simulation.py is auto-evaluated)
@@ -300,7 +300,7 @@ b. Queue discipline — where FIFO is clearly beaten, which activity priority ex
 c. Waiting causes — does prioritisation (overtaking) explain a material share of waiting?
 d. Release — open, WIP-capped or completion-triggered?
 e. Concurrency — which (previous, next) pairs overlap in a material share of cases, and is \
-that physically plausible (e.g. a transporter fetches while a machine still works)?
+that physically plausible (e.g. a follow-up step is prepared while the previous one still runs)?
 Use `run_python` only to check a specific doubt, never to re-derive these tables.
 
 ### Step 4 — Draft the spec from the evidence
@@ -312,9 +312,12 @@ interpretation differs from the evidence defaults (e.g. a resource capacity > 1)
 record every such decision as a string in spec `assumptions`.
 
 ### Step 5 — Deviations & questions
-Call `check_spec_against_evidence`. For every deviation either correct the spec or keep it \
-for a stated reason (user answer / context file) and record that reason in spec \
-`assumptions`. Formulate questions for every finding that contradicts a default assumption \
+Tool evidence is BINDING: a spec write that contradicts it is rejected unless you pass \
+`justification` (why the evidence does not apply here) and `justification_source`; such \
+overrides are logged automatically. A context-file statement justifies an override only if \
+it explicitly decides that point AND is not contradicted by the data (e.g. "absence is \
+truncation" is contradicted when detect_censoring shows the cases end well inside the \
+window). Call `check_spec_against_evidence` to review the remaining deviations. Formulate questions for every finding that contradicts a default assumption \
 (FIFO, open release, sequential steps, every case completes) and for every deviation you \
 kept because of the context file.
 
