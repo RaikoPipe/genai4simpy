@@ -30,7 +30,7 @@ def test_telemetry_counts_streamed_usage(tmp_path, monkeypatch):
     from langchain_core.messages import AIMessageChunk
     from src.telemetry import Telemetry
     monkeypatch.setenv("GENAI_SKIP_DEFAULT_INIT", "1")
-    monkeypatch.setenv("LLM_BASE_URL", "http://localhost:1/v1")
+    monkeypatch.setenv("LLM_BASE_URL", "http://localhost:1/v1"); monkeypatch.setenv("LLM_SKIP_HEALTHCHECK", "1")
     import agent
     model, _ = agent.make_model("x", "http://localhost:1/v1", "k")
     assert model.stream_usage is True          # usage must be requested for streamed responses

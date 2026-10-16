@@ -123,6 +123,12 @@ def resolve_endpoint() -> dict:
     if not base_url:
         raise RuntimeError(f"No inference endpoint: set LLM_BASE_URL or start the vLLM job ({VLLM_ENDPOINT_FILE} missing).")
     key = os.getenv("LLM_API_KEY") or os.getenv("OLLAMA_API_KEY") or "EMPTY"
+    if os.getenv("LLM_SKIP_HEALTHCHECK") != "1":
+        try:
+            httpx.get(base_url.rstrip("/").removesuffix("/v1") + "/health", timeout=10).raise_for_status()
+        except Exception as exc:
+            raise RuntimeError(f"Inference endpoint {base_url} is not healthy ({type(exc).__name__}: {exc}); "
+                               f"stale {VLLM_ENDPOINT_FILE}?") from exc
     return {"base_url": base_url, "api_key": key.removeprefix("Bearer "),
             "model": ep.get("VLLM_MODEL"), "model_repo": ep.get("VLLM_MODEL_REPO"), "job": ep.get("VLLM_JOB")}
 

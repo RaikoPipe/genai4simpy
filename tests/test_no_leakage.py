@@ -26,7 +26,7 @@ def _vocabulary() -> set[str]:
 
 @pytest.fixture(scope="module")
 def audit(tmp_path_factory):
-    os.environ.setdefault("LLM_BASE_URL", "http://localhost:1/v1")
+    os.environ.setdefault("LLM_BASE_URL", "http://localhost:1/v1"); os.environ["LLM_SKIP_HEALTHCHECK"] = "1"
     os.environ["GENAI_SKIP_DEFAULT_INIT"] = "1"
     from agent import create_run_agent
     r = create_run_agent("leakage_test", "x", "data/fischertechnik_lab_C/block-C.csv", "dummy")

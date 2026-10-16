@@ -1,6 +1,7 @@
 #!/bin/bash
 # vLLM server for the GenAI4SimPy test environment (Qwen3.8-27B).
 # Picks BF16 when the GPU has >= 70 GB, otherwise the AWQ-INT4 checkpoint.
+# Override: LLM_MODEL=<hf repo> LLM_NAME=<served name> sbatch --gres=gpu:a100:1 ...
 # gpu02/gpu03 must not be used; the A30 nodes (24 GB) cannot host a 27B model.
 #SBATCH -J g4s-vllm
 #SBATCH -p gpu
@@ -26,7 +27,9 @@ elif [[ -r /etc/profile.d/modules.sh ]]; then source /etc/profile.d/modules.sh; 
 module load charliecloud
 
 VRAM_MB=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
-if [ "$VRAM_MB" -ge 70000 ]; then
+if [ -n "${LLM_MODEL:-}" ]; then
+    LLM_NAME=${LLM_NAME:-$(basename "$LLM_MODEL" | tr 'A-Z' 'a-z')}; MAXLEN=131072   # explicit override
+elif [ "$VRAM_MB" -ge 70000 ]; then
     LLM_MODEL="Qwen/Qwen3.8-27b"; LLM_NAME="qwen3.8-27b"; MAXLEN=131072
 else
     LLM_MODEL="cyankiwi/Qwen3.8-27B-AWQ-INT4"; LLM_NAME="qwen3.8-27b-int4"; MAXLEN=131072
