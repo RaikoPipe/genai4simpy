@@ -37,7 +37,7 @@ import os
 import pandas as pd
 
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sims")
-_FILES = sorted(os.listdir(_DIR))
+_FILES = sorted(f for f in os.listdir(_DIR) if f.endswith(".parquet"))
 RESOURCE_CAPACITIES = __CAPS__
 SIMULATION_TIME = __T__
 ARRIVAL_RATE_SCALE = 1.0

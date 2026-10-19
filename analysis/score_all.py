@@ -100,14 +100,19 @@ def _score(job):
 def main():
     os.makedirs(OUT, exist_ok=True)
     holdout = sorted(os.path.basename(p)[6:-4] for p in glob.glob("data/holdout/block-H*.csv"))
+    only = os.environ.get("ONLY_ARMS")          # e.g. "simod": re-score a subset of arms
+    keep = (lambda arm: arm == only or arm.startswith(only + ":")) if only else (lambda arm: True)
     jobs = []
     for src in BASE:
         for arm, path in models_built_on(src).items():
+            if not keep(arm):
+                continue
             for tgt in BASE + holdout:
                 jobs.append((src, tgt, arm, path))
     for h in holdout:
         for arm, path in models_built_on(h).items():
-            jobs.append((h, h, arm, path))
+            if keep(arm):
+                jobs.append((h, h, arm, path))
     print(f"{len(jobs)} model x block evaluations, M={M}, workers={WORKERS}", flush=True)
     rows = []
     with Pool(WORKERS) as pool:

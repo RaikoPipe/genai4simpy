@@ -29,3 +29,50 @@ Findings
    ("absence = truncation" in A/C context → early exits removed; A two-phase arrivals → +41 % implied releases).
    `check_spec_against_evidence` flags these; the agents keep them because the context is declared authoritative.
 4. LLM evaluator leniency: round-1 C evaluator relaxed a metamorphic oracle to declare PASS → verdicts are now deterministic.
+
+---
+
+# Follow-up after the impact assessment (2026-10-16 … 2026-10-19)
+
+Changes: leakage removed (regression test over all prompts/tool schemas), binding tool evidence
+(justified + logged overrides), semantics-only context files, run_info on interrupt, code frozen
+(`holdout-freeze-v1`) and scored once on 5 untouched blocks (data/holdout, two unused days),
+SIMOD one-shot baseline, compiler v2 (post-hoc, see below).
+
+New LLM runs: **Qwen3.6-27B BF16 (the paper's model), T=0.2**, compiler mode, binding evidence;
+3 runs with the full context files, 3 with semantics-only contexts (5 complete, 1 interrupted
+in a Phase-5 loop with its model compiled). Scores: `results/score_all/` (frozen compiler v1),
+`results/score_simod/`, post-hoc v2: `results/score_all_v2/`.
+
+Flow time of completed cases, |bias| % mean / median (n = block pairs):
+
+| Arm | In-sample | Cross-block (A/B/C) | Hold-out (A/B/C → H1–H5) |
+|---|---|---|---|
+| Paper models (Qwen3.6, old pipeline) | 50.1 / 36.3 | 45.7 / 41.6 | 27.4 / 11.7 |
+| New pipeline, Qwen3.6, full context | 11.7 / 8.1 | 13.9 / 10.7 | 22.3 / 19.8 |
+| New pipeline, Qwen3.6, semantics-only context | 8.6 / 9.4 | 11.4 / 10.2 | 17.4 / 17.0 |
+| Deterministic discovery (no LLM) | 13.0 / 12.4 | 16.5 / 15.8 | 14.7 / 13.6 |
+| Deterministic naive | 45.7 / 34.4 | 85.5 / 91.1 | 31.9 / 27.6 |
+| SIMOD one-shot (default settings) | 40.9 / 46.6 | 47.5 / 52.5 | 45.1 / 50.3 |
+
+Completed cases in-sample: paper 177 % mean / 21 % median → new pipeline (Qwen3.6) 0.8 / 0.5 %.
+
+Findings
+1. Model isolation: with the paper's own model the new pipeline cuts in-sample flow-time bias
+   from 50 % to 9–12 %; the earlier Qwen3.8 runs were confounded (leakage, LLM-written code).
+2. The LLM arm now matches deterministic discovery in-sample and cross-block (the assessment's
+   negative gap is closed); on hold-out transfer discovery is still best (14.7 vs 17.4 %).
+3. Context ablation (n = 3 per arm): semantics-only contexts are slightly better than the full
+   context files at every level, consistent with the context files driving errors.
+4. Untouched hold-out, models built on each hold-out block itself: discovery is not clearly better
+   than naive on flow time (18 vs 20 % mean) but better on completed cases (16 vs 27 %); it
+   underestimates flow time on 4/5 blocks.
+5. Post-hoc compiler v2 (background steps joined before the next sequential step; found by the
+   evaluator agent): modest gains (hold-out discovery 14.7 → 13.6 %, semantics LLM arm
+   17.4 → 15.7 %), but overlap is now too low and the hold-out flow underestimation remains, so
+   overlap explains only part of it. v2 numbers are not an untouched-data result.
+6. SIMOD with default one-shot settings is a weak baseline on these short logs (no variant label
+   or failure outcome; calendars from ≤ 1.5 h windows); an optimised SIMOD run is still open.
+
+Still open: k ≥ 5 runs per condition (now n = 3), an optimised SIMOD baseline, a further untouched
+data set to test compiler v2 and the remaining hold-out flow underestimation.
