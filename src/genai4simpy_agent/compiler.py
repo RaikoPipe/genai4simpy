@@ -35,6 +35,7 @@ SIMULATION_TIME = float(SPEC.get("window", {}).get("horizon_s", 3600.0))
 ARRIVAL_RATE_SCALE = 1.0
 FAILURES_ENABLED = True
 MAX_ATTEMPTS = 20
+CONCURRENCY_JOIN = "__CONCURRENCY_JOIN__"   # compiler semantics version, see case_process
 
 COLUMNS = ["case_id", "variant", "activity", "resource", "case_arrival", "queue_enter",
            "time:timestamp", "operation_end_time", "lifecycle:state"]
@@ -129,8 +130,13 @@ def run_single_replication(seed):
                 return
             if float(step.get("probability", 1.0)) < 1.0 and rng.uniform() > float(step["probability"]):
                 continue
-            if i == len(steps) - 1 and background:
+            # v2 ("next"): a background step overlaps only with the step(s) marked concurrent with
+            # it; it is joined before the next step that is NOT concurrent_with_previous.
+            # v1 ("end"): background steps were joined only before the last step of the case.
+            if background and ((CONCURRENCY_JOIN == "next" and not step.get("concurrent_with_previous", False))
+                               or i == len(steps) - 1):
                 yield simpy.AllOf(env, background)
+                background = []
             nxt_concurrent = i + 1 < len(steps) and steps[i + 1].get("concurrent_with_previous", False)
             if nxt_concurrent:
                 background.append(env.process(do_step(case, step)))
@@ -206,7 +212,11 @@ if __name__ == "__main__":
 '''
 
 
-def compile_spec(spec: dict[str, Any]) -> str:
+# Compiler semantics: "next" (v2, default) or "end" (v1, used for the frozen hold-out results).
+DEFAULT_CONCURRENCY_JOIN = "next"
+
+
+def compile_spec(spec: dict[str, Any], concurrency_join: str = DEFAULT_CONCURRENCY_JOIN) -> str:
     """Return the source of a contract-v2 SimPy model implementing ``spec``."""
     from pydantic import TypeAdapter, ValidationError
 
@@ -228,7 +238,9 @@ def compile_spec(spec: dict[str, Any]) -> str:
     js = json.dumps(data, indent=1, default=str)
     if '"""' in js:
         raise ValueError("spec contains a triple quote")
-    return ENGINE.replace("__SPEC_JSON__", js)
+    if concurrency_join not in ("next", "end"):
+        raise ValueError("concurrency_join must be 'next' or 'end'")
+    return ENGINE.replace("__SPEC_JSON__", js).replace("__CONCURRENCY_JOIN__", concurrency_join)
 
 
 def make_compile_tool(spec_provider, sim_dir: str):
