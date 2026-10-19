@@ -42,3 +42,16 @@ def test_telemetry_counts_streamed_usage(tmp_path, monkeypatch):
     tel.close()
     t = json.load(open(os.path.join(tmp_path, "telemetry.json")))["totals"]
     assert (t["input_tokens"], t["output_tokens"], t["reasoning_tokens"]) == (100, 40, 30)
+
+
+def test_run_dir_backend_maps_absolute_paths(tmp_path, monkeypatch):
+    monkeypatch.setenv("GENAI_SKIP_DEFAULT_INIT", "1")
+    from agent import RunDirBackend
+    (tmp_path / "reports").mkdir()
+    (tmp_path / "reports" / "r.md").write_text("x")
+    b = RunDirBackend(root_dir=str(tmp_path), virtual_mode=True)
+    assert b._resolve_path(str(tmp_path / "reports" / "r.md")) == (tmp_path / "reports" / "r.md").resolve()
+    assert b._resolve_path("/reports/r.md") == (tmp_path / "reports" / "r.md").resolve()
+    import pytest
+    with pytest.raises(ValueError):
+        b._resolve_path("/../etc/passwd")

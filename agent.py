@@ -488,6 +488,22 @@ def setup_run_dirs(dataset_name: str, run_name: str, data_path: str) -> dict:
 
 
 
+class RunDirBackend(FilesystemBackend):
+    """Virtual-mode filesystem rooted at the run directory that also accepts real absolute paths.
+
+    Tool descriptions show absolute paths (run_python needs them); in plain virtual mode an
+    absolute path inside the run directory is misread as a virtual path and fails (read) or
+    creates a nested copy of the directory tree (write). Such paths are mapped to their
+    virtual form; anything outside the run directory is still refused.
+    """
+
+    def _resolve_path(self, key: str):
+        root = str(self.cwd).rstrip("/")
+        if key == root or key.startswith(root + "/"):
+            key = "/" + key[len(root):].lstrip("/")
+        return super()._resolve_path(key)
+
+
 # ---------------------------------------------------------------------------
 # Agent factory
 # ---------------------------------------------------------------------------
@@ -522,7 +538,7 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
                   "served": describe_model(endpoint["base_url"], endpoint["api_key"], model_name)}
 
     # virtual_mode: file tools see only this run directory (paths are rooted at it).
-    _backend = FilesystemBackend(root_dir=os.path.join(os.getcwd(), run_dir), virtual_mode=True)
+    _backend = RunDirBackend(root_dir=os.path.join(os.getcwd(), run_dir), virtual_mode=True)
 
     # ---- shared state: spec store and providers for the deterministic tools ----
     hitl_log = os.path.join(reports_dir, "hitl_log.jsonl")

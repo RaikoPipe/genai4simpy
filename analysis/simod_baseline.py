@@ -65,9 +65,10 @@ def discover(train_csv: str, name: str) -> None:
     log.to_csv(f"{out}/train_log.csv", index=False)
     subprocess.run([os.path.join(os.path.dirname(sys.executable), "simod"), "--one-shot", "--event-log",
                     f"{out}/train_log.csv", "--output", f"{out}/simod_out"], check=True)
-    bpmn = sorted(glob.glob(f"{out}/simod_out/**/*.bpmn", recursive=True))[-1]
-    params = [p for p in sorted(glob.glob(f"{out}/simod_out/**/*.json", recursive=True))
-              if "simulation" in os.path.basename(p) or "parameters" in os.path.basename(p)][-1]
+    bpmn = sorted(glob.glob(f"{out}/simod_out/best_result/*.bpmn"))[-1]
+    params = bpmn[:-5] + ".json"   # SIMOD writes <log>.bpmn + <log>.json (simulation parameters)
+    if not os.path.exists(params):
+        raise FileNotFoundError(f"SIMOD parameters not found next to {bpmn}")
     from prosimos.simulation_engine import run_simulation
 
     n_cases = CASE_FACTOR * inst["case_id"].nunique()
