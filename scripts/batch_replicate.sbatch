@@ -3,7 +3,7 @@
 # to the first isolation/ablation runs: Qwen3.6-27B BF16, T=0.2, compiler mode, in-run compiler
 # v1). Tests run first (abort before using the GPU); vLLM is stopped as soon as the LLM work
 # ends, and the job ends with it. CPU work (extraction, SIMOD, scoring) runs in separate jobs.
-#   sbatch --export=ALL,BATCHES="r2 r3" scripts/batch_replicate.sbatch
+#   sbatch --export=ALL,BATCHES="r2 r3",POOL_SIZE=6 scripts/batch_replicate.sbatch
 #SBATCH -J g4s-replicate
 #SBATCH -p gpu
 #SBATCH -N 1
@@ -63,15 +63,17 @@ printf 'VLLM_BASE_URL=http://%s:%s/v1\nVLLM_MODEL=qwen3.6-27b\nVLLM_MODEL_REPO=Q
 log "vLLM ready"
 
 export LLM_TEMPERATURE=0.2 CODEGEN_CONCURRENCY_JOIN=end RUN_TIMEOUT=5h WAIT=1
+# Rolling pool: every (batch, context, block) run is queued; POOL_SIZE run concurrently and a
+# finished run's slot is refilled immediately (no batch barrier waiting for stragglers).
 for batch in ${BATCHES:-r2}; do
-    log "batch $batch: 3 blocks x {full, semantics} context"
-    TAG=${batch}full scripts/run_llm_experiments.sh compiler A B C &
-    P1=$!
-    TAG=${batch}sem CONTEXT=user_context_semantics.md scripts/run_llm_experiments.sh compiler A B C &
-    P2=$!
-    wait $P1 $P2
-    log "batch $batch done"
-done
+    for b in A B C; do
+        echo "${batch}full user_context.md $b"
+        echo "${batch}sem user_context_semantics.md $b"
+    done
+done > logs/replicate-$SLURM_JOB_ID-queue.txt
+log "queued $(wc -l < logs/replicate-$SLURM_JOB_ID-queue.txt) runs, pool size ${POOL_SIZE:-6}"
+xargs -P ${POOL_SIZE:-6} -L 1 bash -c 'TAG=$0 CONTEXT=$1 scripts/run_llm_experiments.sh compiler $2' \
+    < logs/replicate-$SLURM_JOB_ID-queue.txt
 log "LLM work done; stopping vLLM"
 stop_vllm
 
