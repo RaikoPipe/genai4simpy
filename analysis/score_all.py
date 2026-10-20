@@ -44,7 +44,11 @@ KNOWN = {
 
 
 def block_csv(b: str) -> str:
-    return f"data/holdout/block-{b}.csv" if b.startswith("H") else f"data/fischertechnik_lab_{b}/block-{b}.csv"
+    if b.startswith("H"):
+        return f"data/holdout/block-{b}.csv"
+    if b.startswith("G"):
+        return f"data/holdout2/block-{b}.csv"
+    return f"data/fischertechnik_lab_{b}/block-{b}.csv"
 
 
 def run_condition(rd: str):
@@ -66,8 +70,17 @@ def models_built_on(b: str) -> dict[str, str]:
         m["paper"] = f"output/fischertechnik_lab_{b}/{PAPER_RUN[b]}/reports/simulation/simulation.py"
     for a in ("naive", "discovery"):
         m[f"det-{a}"] = (f"results/deterministic/{a}_{b}/simulation.py" if b in BASE
-                         else f"results/holdout/models/{a}_{b}.py")
+                         else f"results/holdout/models/{a}_{b}.py" if b.startswith("H")
+                         else f"results/holdout2/models/{a}_{b}.py")
+    for a in ("naive", "discovery"):           # v1 models built on an unseen block itself
+        p = m[f"det-{a}"]
+        if b not in BASE and not os.path.exists(p):
+            from analysis.deterministic_baseline import build_spec
+            from src.genai4simpy_agent.compiler import compile_spec
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "w").write(compile_spec(build_spec(b, a, block_csv(b)), concurrency_join="end"))
     m["simod"] = f"results/simod/{b}/simulation.py"
+    m["simod-opt"] = f"results/simod/{b}-opt/simulation.py"
     if b in BASE:
         for rd in sorted(glob.glob(f"output/fischertechnik_lab_{b}/*")):
             run = os.path.basename(rd)
@@ -99,15 +112,19 @@ def _score(job):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    holdout = sorted(os.path.basename(p)[6:-4] for p in glob.glob("data/holdout/block-H*.csv"))
+    holdout = sorted(os.path.basename(p)[6:-4] for p in glob.glob("data/holdout/block-H*.csv")
+                     + glob.glob("data/holdout2/block-G*.csv"))
     only = os.environ.get("ONLY_ARMS")          # e.g. "simod": re-score a subset of arms
     keep = (lambda arm: arm == only or arm.startswith(only + ":")) if only else (lambda arm: True)
     jobs = []
+    if os.environ.get("TARGETS"):                # e.g. "G" to score only tier-2 blocks
+        holdout = [h for h in holdout if h[0] in os.environ["TARGETS"]]
+    base_targets = [] if os.environ.get("TARGETS") else BASE
     for src in BASE:
         for arm, path in models_built_on(src).items():
             if not keep(arm):
                 continue
-            for tgt in BASE + holdout:
+            for tgt in base_targets + holdout:
                 jobs.append((src, tgt, arm, path))
     for h in holdout:
         for arm, path in models_built_on(h).items():
@@ -126,8 +143,11 @@ def main():
     if len(errs):
         print(errs[["source", "target", "arm", "error"]].to_string())
     df = df[df.kpi != "error"].copy()
-    df["pair"] = [("in-sample" if s == t else "hold-out" if t.startswith("H") else "cross-block")
+    df["pair"] = [("in-sample" if s == t else "hold-out" if t.startswith("H")
+                   else "hold-out-2" if t.startswith("G") else "cross-block")
                   for s, t in zip(df.source, df.target)]
+    df.loc[(df.pair == "in-sample") & df.target.str.startswith("G"), "pair"] = "in-sample-G"
+    df.loc[(df.pair == "in-sample") & df.target.str.startswith("H"), "pair"] = "in-sample-H"
     df["family"] = df.arm.str.split("#").str[0].str.replace(r"\|[a-z?]+$", "", regex=True).where(
         df.arm.str.contains("#"), df.arm)
     out = []

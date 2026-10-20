@@ -254,7 +254,8 @@ def make_compile_tool(spec_provider, sim_dir: str):
     ))
     def compile_spec_to_simulation() -> str:
         try:
-            src = compile_spec(spec_provider() or {})
+            src = compile_spec(spec_provider() or {},
+                               os.getenv("CODEGEN_CONCURRENCY_JOIN", DEFAULT_CONCURRENCY_JOIN))
         except Exception as exc:
             return f"Error: {exc}"
         os.makedirs(os.path.dirname(path), exist_ok=True)

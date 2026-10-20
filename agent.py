@@ -531,6 +531,7 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
     model, gen_settings = make_model(model_name, endpoint["base_url"], endpoint["api_key"])
     model_info = {"name": model_name, "base_url": endpoint["base_url"], "checkpoint": endpoint.get("model_repo"),
                   "codegen_mode": CODEGEN_MODE,
+                  "compiler_concurrency_join": os.getenv("CODEGEN_CONCURRENCY_JOIN", "next"),
                   "evidence_policy": os.getenv("EVIDENCE_POLICY", "binding"),
                   "context_clear_trigger_tokens": int(os.getenv("CONTEXT_CLEAR_TRIGGER", "40000")),
                   "run_python_limit_per_subagent_call": int(os.getenv("RUN_PYTHON_LIMIT", "8")),

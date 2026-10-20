@@ -20,11 +20,13 @@ sys.path.insert(0, R)
 os.chdir(R)
 
 IDLE_GAP_S = 15 * 60
-MIN_CASES = 15
-MIN_MINUTES = 30
-MIN_CONCURRENCY = 4.0
 EXCLUDED_DAYS = {"2021-06-30", "2021-07-01", "2021-07-06"}   # days of blocks B, C, A
-OUT = "data/holdout"
+# Tier 1 (frozen at holdout-freeze-v1): dense bursts. Tier 2 (frozen at holdout2-freeze, fixed
+# before extraction): the less dense bursts tier 1 rejected; tier-1 instances are excluded.
+TIER = int(os.environ.get("TIER", 1))
+MIN_CASES, MIN_MINUTES, MIN_CONCURRENCY = {1: (15, 30, 4.0), 2: (10, 20, 3.0)}[TIER]
+OUT = {1: "data/holdout", 2: "data/holdout2"}[TIER]
+PREFIX = {1: "H", 2: "G"}[TIER]
 
 
 def main():
@@ -33,6 +35,11 @@ def main():
     te = pd.to_datetime(d["operation_end_time"], format="ISO8601", utc=True)
     d["_t"], d["_e"] = ts, te.fillna(ts)
     d = d[~d["_t"].dt.strftime("%Y-%m-%d").isin(EXCLUDED_DAYS)]
+    if TIER > 1:  # never reuse an activity instance of an earlier tier
+        used = set()
+        for f in __import__("glob").glob("data/holdout/block-*.csv"):
+            used |= set(pd.read_csv(f, usecols=["identifier:id"])["identifier:id"])
+        d = d[~d["identifier:id"].isin(used)]
     # keep only activity instances with all three lifecycle rows (required by evaluate_v2)
     trans = d.groupby("identifier:id")["lifecycle:transition"].agg(lambda x: frozenset(x))
     complete_ids = trans[trans == frozenset({"scheduled", "start", "complete"})].index
@@ -66,12 +73,12 @@ def main():
         if not ok:
             continue
         k += 1
-        name = f"H{k}"
+        name = f"{PREFIX}{k}"
         rows.drop(columns=["_t", "_e"]).to_csv(f"{OUT}/block-{name}.csv", index=False)
         manifest.append({"block": name, "day": t0.strftime("%Y-%m-%d"), "start": t0.isoformat(),
                          "minutes": round(minutes, 1), "cases": len(cases), "events": len(rows),
                          "mean_concurrency": round(conc, 2)})
-    json.dump({"rule": {"idle_gap_s": IDLE_GAP_S, "min_cases": MIN_CASES, "min_minutes": MIN_MINUTES,
+    json.dump({"tier": TIER, "rule": {"idle_gap_s": IDLE_GAP_S, "min_cases": MIN_CASES, "min_minutes": MIN_MINUTES,
                         "min_concurrency": MIN_CONCURRENCY, "excluded_days": sorted(EXCLUDED_DAYS),
                         "incomplete_instances_dropped": n_dropped},
                "blocks": manifest}, open(f"{OUT}/manifest.json", "w"), indent=2)
