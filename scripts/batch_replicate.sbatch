@@ -3,7 +3,7 @@
 # to the first isolation/ablation runs: Qwen3.6-27B BF16, T=0.2, compiler mode, in-run compiler
 # v1). Tests run first (abort before using the GPU); vLLM is stopped as soon as the LLM work
 # ends, and the job ends with it. CPU work (extraction, SIMOD, scoring) runs in separate jobs.
-#   sbatch --export=ALL,BATCHES="r2 r3",POOL_SIZE=6 scripts/batch_replicate.sbatch
+#   sbatch --export=ALL,BATCHES="r2 r3",POOL_SIZE=6[,LLM_MODEL=Qwen/Qwen3.8-27b,LLM_NAME=qwen3.8-27b] scripts/batch_replicate.sbatch
 #SBATCH -J g4s-replicate
 #SBATCH -p gpu
 #SBATCH -N 1
@@ -30,6 +30,8 @@ log "tests"
 
 SCRATCH=/beegfs2/scratch/rreider
 PORT=41437
+LLM_MODEL=${LLM_MODEL:-Qwen/Qwen3.6-27b}     # HF repo (BF16 checkpoints fit the A100)
+LLM_NAME=${LLM_NAME:-qwen3.6-27b}
 ENDPOINT_FILE=$REPO/logs/vllm_endpoint.env
 ch-run --bind ${SCRATCH}:/mnt \
     --set-env=LD_LIBRARY_PATH=/usr/local/cuda-13.0/compat:/mnt/vllm/nvml \
@@ -42,8 +44,8 @@ ch-run --bind ${SCRATCH}:/mnt \
     --set-env=TRITON_CACHE_DIR=/mnt/vllm/chome/.cache/triton \
     --set-env=OMP_NUM_THREADS=8 \
     --unset-env=GOMP_CPU_AFFINITY --unset-env=OMP_PROC_BIND --unset-env=OMP_PLACES \
-    /beegfs2/scratch/rreider/vllm/vllm-img -- vllm serve Qwen/Qwen3.6-27b \
-    --served-model-name qwen3.6-27b --host 0.0.0.0 --port $PORT \
+    /beegfs2/scratch/rreider/vllm/vllm-img -- vllm serve "$LLM_MODEL" \
+    --served-model-name "$LLM_NAME" --host 0.0.0.0 --port $PORT \
     --gpu-memory-utilization 0.92 --max-model-len 131072 --max-num-seqs 16 \
     --language-model-only --reasoning-parser qwen3 --tool-call-parser qwen3_coder \
     --enable-auto-tool-choice --enable-prefix-caching --safetensors-load-strategy=prefetch \
@@ -58,9 +60,9 @@ for i in $(seq 1 720); do
     curl -s http://localhost:$PORT/health >/dev/null 2>&1 && break
     sleep 5
 done
-printf 'VLLM_BASE_URL=http://%s:%s/v1\nVLLM_MODEL=qwen3.6-27b\nVLLM_MODEL_REPO=Qwen/Qwen3.6-27b\nVLLM_JOB=%s\n' \
-    "$(hostname)" "$PORT" "$SLURM_JOB_ID" > "$ENDPOINT_FILE"
-log "vLLM ready"
+printf 'VLLM_BASE_URL=http://%s:%s/v1\nVLLM_MODEL=%s\nVLLM_MODEL_REPO=%s\nVLLM_JOB=%s\n' \
+    "$(hostname)" "$PORT" "$LLM_NAME" "$LLM_MODEL" "$SLURM_JOB_ID" > "$ENDPOINT_FILE"
+log "vLLM ready ($LLM_MODEL)"
 
 export LLM_TEMPERATURE=0.2 CODEGEN_CONCURRENCY_JOIN=end RUN_TIMEOUT=5h WAIT=1
 # Rolling pool: every (batch, context, block) run is queued; POOL_SIZE run concurrently and a

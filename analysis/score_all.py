@@ -58,7 +58,9 @@ def run_condition(rd: str):
         info = json.load(open(p))
         mi = info.get("model_info") or {}
         name = mi.get("name") or info.get("model", "?")
-        llm = "qwen3.6-bf16" if "3.6" in name else ("qwen3.8-int4" if "3.8" in name else name)
+        ckpt = str(mi.get("checkpoint") or "")
+        quant = "int4" if ("int4" in name.lower() or "awq" in ckpt.lower()) else "bf16"
+        llm = f"qwen3.6-{quant}" if "3.6" in name else (f"qwen3.8-{quant}" if "3.8" in name else name)
         ctx = "semantics" if "semantics" in str(info.get("context_file")) else "full"
         return llm, ctx, mi.get("codegen_mode", "llm"), info.get("status", "?")
     return KNOWN.get(run)
