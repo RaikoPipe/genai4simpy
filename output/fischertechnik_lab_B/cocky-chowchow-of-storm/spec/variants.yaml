@@ -1,0 +1,469 @@
+# Variants — Fischertechnik Manufacturing Lab
+# Source: draft_topology_spec (discover_variant_routings evidence)
+# 9 variants; probabilities from all 38 cases; routing from complete cases only
+
+variants:
+  - name: WF_101
+    probability: 0.1579
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /ov/burn
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/temper
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/mill
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/deburr
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/sort
+        resources: {sm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.667
+    early_exit_after_n_steps:
+      "12": 0.75
+      "15": 0.25
+
+  - name: WF_102
+    probability: 0.1316
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/burn
+        resources: {ov_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/drill
+        resources: {mm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/transport
+        resources: {sm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /dm/lower
+        resources: {dm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.6
+    early_exit_after_n_steps:
+      "0": 0.333
+      "8": 0.333
+      "10": 0.333
+
+  - name: WF_103
+    probability: 0.1316
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /ov/burn
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/temper
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/mill
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/deburr
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/transport
+        resources: {sm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /pm/punch_recesses
+        resources: {pm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 1.0
+    early_exit_after_n_steps:
+      "5": 0.2
+      "13": 0.8
+
+  - name: WF_104
+    probability: 0.1316
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/burn
+        resources: {ov_2: 1.0}
+        concurrent_with_previous: true
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/mill
+        resources: {mm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/sort
+        resources: {sm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/deburr
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/transport
+        resources: {sm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /pm/punch_gill
+        resources: {pm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.6
+    early_exit_after_n_steps:
+      "0": 0.333
+      "4": 0.333
+      "14": 0.333
+
+  - name: WF_105
+    probability: 0.1053
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /ov/burn
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/deburr
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/sort
+        resources: {sm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.5
+    early_exit_after_n_steps:
+      "8": 1.0
+
+  - name: WF_108
+    probability: 0.0789
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/burn
+        resources: {ov_2: 1.0}
+        concurrent_with_previous: true
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/drill
+        resources: {mm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/deburr
+        resources: {mm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/sort
+        resources: {sm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.333
+    early_exit_after_n_steps:
+      "10": 1.0
+
+  - name: WF_109
+    probability: 0.1053
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /ov/burn
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/temper
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/mill
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/deburr
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/transport
+        resources: {sm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /pm/punch_ribbing
+        resources: {pm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 1.0
+    early_exit_after_n_steps:
+      "13": 1.0
+
+  - name: WF_1106
+    probability: 0.1053
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /ov/burn
+        resources: {ov_2: 1.0}
+        concurrent_with_previous: true
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/mill
+        resources: {mm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/transport
+        resources: {sm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /dm/cylindrical_drill
+        resources: {dm_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.5
+    early_exit_after_n_steps:
+      "8": 0.5
+      "10": 0.5
+
+  - name: WF_1107
+    probability: 0.0526
+    steps:
+      - activity: /hbw/unload
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store_empty_bucket
+        resources: {hbw_2: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /ov/burn
+        resources: {ov_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /wt/pick_up_and_transport
+        resources: {wt_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /mm/transport_from_to
+        resources: {mm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /sm/transport
+        resources: {sm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /pm/punch_ribbing
+        resources: {pm_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hw/human_review
+        resources: {hw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/get_empty_bucket
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: true
+      - activity: /vgr/pick_up_and_transport
+        resources: {vgr_1: 1.0}
+        concurrent_with_previous: false
+      - activity: /hbw/store
+        resources: {hbw_1: 1.0}
+        concurrent_with_previous: false
+    early_exit_probability: 0.0
+    early_exit_after_n_steps: {}

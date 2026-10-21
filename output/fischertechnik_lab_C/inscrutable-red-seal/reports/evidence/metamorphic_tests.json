@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "replications": 10,
+  "T_s": 5461.506544,
+  "passed": false,
+  "relations": [
+    {
+      "relation": "MR1 +1 capacity at bottleneck hbw_2 (util 0.55) must not increase waiting/flow time",
+      "status": "fail",
+      "base": {
+        "wait": 28.1,
+        "flow": 341.8
+      },
+      "followup": {
+        "wait": 17.7,
+        "flow": 422.7
+      }
+    },
+    {
+      "relation": "MR2 ARRIVAL_RATE_SCALE=1.5 must not decrease cases entered or mean WIP",
+      "status": "pass",
+      "base": {
+        "cases_entered": 40.1,
+        "wip": 4.04
+      },
+      "followup": {
+        "cases_entered": 53.8,
+        "wip": 7.26
+      }
+    },
+    {
+      "relation": "MR3 FAILURES_ENABLED=False -> failure rate 0, flow time not increased",
+      "status": "fail",
+      "base": {
+        "fail": 0.006,
+        "flow": 341.836
+      },
+      "followup": {
+        "fail": 0.0,
+        "flow": 366.844
+      }
+    },
+    {
+      "relation": "MR4 SIMULATION_TIME x2 -> cases entered roughly scales (>=1.5x)",
+      "status": "pass",
+      "base": 40.1,
+      "followup": 79.6
+    }
+  ]
+}

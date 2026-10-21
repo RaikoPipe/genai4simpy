@@ -76,3 +76,41 @@ Findings
 
 Still open: k ≥ 5 runs per condition (now n = 3), an optimised SIMOD baseline, a further untouched
 data set to test compiler v2 and the remaining hold-out flow underestimation.
+
+---
+
+# k = 5 replication, tier-2 hold-out, optimised SIMOD (2026-10-20 … 21)
+
+30 runs with Qwen3.6-27B BF16 (T=0.2, compiler mode, in-run compiler v1): 5 per block × context
+(full / semantics-only); 26 completed, 4 stopped by the 5 h wall-clock cap (models compiled, scored).
+Tier-2 hold-out (rules fixed and code tagged `holdout2-freeze` before extraction) yielded one block, G1
+(2021-06-23, 13 cases). Scores: `results/final_v1/` (frozen), `results/final_v2/` (post-hoc compiler v2).
+
+Flow time of completed cases, |bias| % mean / median (n = model × block pairs):
+
+| Arm | In-sample (15) | Cross-block (30) | Hold-out H1–H5 (75) | Hold-out G1 (15) |
+|---|---|---|---|---|
+| Paper models (n = 3/6/15/1) | 49.7 / 35.9 | 46.0 / 42.3 | 28.0 / 11.8 | 88.7 |
+| New pipeline, full context | 16.8 / 8.0 | 28.4 / 15.6 | 22.9 / 19.3 | 16.5 / 13.7 |
+| New pipeline, semantics-only context | **4.5 / 2.5** | **13.1 / 13.5** | 18.6 / 19.4 | 13.1 / 13.7 |
+| Deterministic discovery (n = 3/6/15/3) | 5.8 / 3.6 | 17.5 / 17.1 | **14.2 / 14.3** | **7.9 / 5.1** |
+| Deterministic naive | 86.9 / 77.1 | 83.9 / 92.0 | 29.7 / 27.5 | 15.1 / 15.3 |
+| SIMOD one-shot | 41.2 / 52.6 | 47.1 / 52.0 | 44.0 / 49.8 | 29.4 |
+| SIMOD optimised | 50.7 / 45.2 | 53.2 / 54.1 | 65.3 / 66.5 | 60.4 |
+
+Findings
+1. Context: semantics-only context is significantly better in-sample (flow median 2.5 vs 8.0 %,
+   Mann-Whitney p = 0.025) and cuts run-to-run spread on every block (flow SD A 39.6→9.5,
+   B 8.9→3.3, C 6.0→3.2). The effect comes from block A, whose full context overrides the
+   evidence on early exits (completed cases +203 % vs +7 %). Transfer differences are not
+   significant (p = 0.08–0.28).
+2. The LLM pipeline with semantics-only context is the most accurate arm in-sample and cross-block;
+   deterministic discovery remains best on the untouched hold-out tiers (14.2 vs 18.6 %; G1 7.9 vs 13.1 %).
+3. Completed cases do not transfer for any arm (hold-out |bias| ≈ 30 %, G1 ≈ 50–65 %): window
+   length and early-exit shares differ between blocks.
+4. SIMOD (one-shot or optimised) is not competitive on these logs; the optimised variant is worse
+   than one-shot, consistent with over-fitting very short (≤ 1.5 h) logs with internal validation splits.
+5. Compiler v2 (post-hoc) changes little at k = 5 (e.g. semantics hold-out 18.6 → 17.5 %).
+
+Remaining limitations: one model family; one factory; tier-2 has a single block; hold-out flow time is
+still underestimated by the discovery arm (cause only partly the concurrency join, see above).

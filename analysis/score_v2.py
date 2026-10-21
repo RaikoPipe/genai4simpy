@@ -19,7 +19,7 @@ import analysis.score_all as S  # noqa: E402
 from analysis.deterministic_baseline import build_spec  # noqa: E402
 from src.genai4simpy_agent.compiler import compile_spec  # noqa: E402
 
-OUT = "results/score_all_v2"
+OUT = os.environ.get("SCORE_OUT", "results/score_all_v2")
 MODELS = f"{OUT}/models"
 
 

@@ -1,0 +1,50 @@
+# Control Policies — Fischertechnik Manufacturing Lab
+# Source: draft_topology_spec (test_dispatching_rules, decompose_waiting_times,
+#           detect_release_control, detect_intra_case_concurrency evidence)
+
+control_policies:
+  queue_discipline:
+    hbw: priority
+    vgr: fifo
+
+  priority_order:
+    hbw:
+      - /hbw/store
+      - /hbw/get_empty_bucket
+      - /hbw/store_empty_bucket
+      - /hbw/unload
+
+  release_rule: "open (bursty releases)"
+  release_burst_params:
+    n_bursts: 14
+    mean_burst_size: 2.714
+    burst_iat_mean_s: 2.444
+    gap_iat_mean_s: 394.672
+    max_wip: 9
+    time_avg_wip: 5.91
+
+  intra_case_concurrency:
+    - - /hbw/store_empty_bucket
+      - /ov/burn
+    - - /hbw/store_empty_bucket
+      - /vgr/pick_up_and_transport
+    - - /hbw/get_empty_bucket
+      - /vgr/pick_up_and_transport
+    - - /vgr/pick_up_and_transport
+      - /hbw/get_empty_bucket
+    - - /hbw/store_empty_bucket
+      - /wt/pick_up_and_transport
+
+  evidence:
+    hbw_fifo_agreement: 0.5
+    hbw_case_age_agreement: 0.985
+    hbw_best_rule: case_age
+    vgr_fifo_agreement: 1.0
+    vgr_best_rule: FIFO
+    hbw_mean_wait_s: 144.8
+    hbw_contention_share: 0.275
+    hbw_prioritization_share: 0.283
+    vgr_mean_wait_s: 23.0
+    vgr_contention_share: 0.495
+    overlapping_steps_per_completed_case: 1.571
+    share_cases_with_overlap: 0.684

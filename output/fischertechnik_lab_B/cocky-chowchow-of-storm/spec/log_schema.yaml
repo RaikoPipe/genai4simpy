@@ -1,0 +1,61 @@
+# Log Schema — Fischertechnik Manufacturing Event Log
+# Confirmed via set_log_schema()
+
+layout: lifecycle
+
+columns:
+  case_col: case
+  activity_col: concept:name
+  resource_col: org:resource
+  variant_col: process_model_id
+  lifecycle_col: lifecycle:transition
+  instance_col: identifier:id
+  start_col: time:timestamp
+  end_col: operation_end_time
+
+lifecycle_values:
+  enabled_value: scheduled
+  start_value: start
+  complete_value: complete
+
+state:
+  state_col: lifecycle:state
+  success_values:
+    - success
+  failure_values:
+    - failure
+
+metadata:
+  instances: 461
+  cases: 38
+  activities: 20
+  resources: 15
+  variants: 9
+  time_span:
+    t0: "2021-06-30T15:24:34.013477+00:00"
+    duration_seconds: 5943.71
+  outcomes:
+    success: 452
+    failure: 9
+
+duration_computation:
+  actual_processing_duration:
+    description: >
+      Computed from 'start' lifecycle rows only.
+      actual_duration = operation_end_time − time:timestamp
+      (where lifecycle:transition == 'start')
+  complete_service_time:
+    description: >
+      Total response time from queue entry to completion.
+      Available as 'complete_service_time' string on 'complete' rows,
+      or computed as time:timestamp(complete) − time:timestamp(scheduled).
+  waiting_time:
+    description: >
+      Queue time before service begins.
+      waiting_time = time:timestamp(start) − time:timestamp(scheduled)
+
+notes:
+  - operation_end_time on 'scheduled' rows contains predicted completion (scheduled + planned), not actual end.
+  - operation_end_time on 'complete' rows equals time:timestamp (zero difference).
+  - planned_operation_time stored as "0 days HH:MM:SS"; parse to seconds for simulation.
+  - 9 failure entries retained (real factory behavior).

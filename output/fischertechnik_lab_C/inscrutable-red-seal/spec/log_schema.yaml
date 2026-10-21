@@ -1,0 +1,51 @@
+# Log Schema Specification
+# Generated: 2024
+# Dataset: fischertechnik_lab_C / inscrutable-red-seal
+
+log_schema:
+  layout: "lifecycle"
+  description: >
+    Each activity instance is represented by up to three rows linked by
+    identifier:id.  Transitions are: scheduled (queue entry / enabled),
+    start (service begins), complete (service ends).
+
+  columns:
+    case_col: "case"
+    activity_col: "concept:name"
+    resource_col: "org:resource"
+    variant_col: "process_model_id"
+    lifecycle_col: "lifecycle:transition"
+    instance_col: "identifier:id"
+    start_col: "time:timestamp"
+    end_col: "operation_end_time"
+    state_col: "lifecycle:state"
+
+  lifecycle_values:
+    enabled_value: "scheduled"
+    start_value: "start"
+    complete_value: "complete"
+
+  outcome:
+    success_values:
+      - "success"
+    failure_values:
+      - "failure"
+
+  derived_metrics:
+    service_time: "operation_end_time - time:timestamp (on start row)"
+    waiting_time: "time:timestamp (on start row) - time:timestamp (on scheduled row)"
+    complete_service_time: "complete_service_time column (scheduled → complete, includes queueing)"
+    planned_duration: "planned_operation_time column (nominal, not observed)"
+
+  dataset:
+    rows: 1137
+    activity_instances: 379
+    cases: 37
+    activities: 21
+    resources: 15
+    variants: 9
+    time_span:
+      t0: "2021-07-01T18:48:23.227456+00:00"
+      duration_seconds: 5461.5
+    success_count: 374
+    failure_count: 5
