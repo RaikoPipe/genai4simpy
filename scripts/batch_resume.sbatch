@@ -30,6 +30,17 @@ SCRATCH=/beegfs2/scratch/rreider
 PORT=41437
 LLM_MODEL=${LLM_MODEL:-Qwen/Qwen3.6-27b}     # HF repo (BF16 checkpoints fit the A100)
 LLM_NAME=${LLM_NAME:-qwen3.6-27b}
+export LLM_TEMPERATURE=0.2 CODEGEN_CONCURRENCY_JOIN=end RUN_TIMEOUT=${RUN_TIMEOUT:-6h} WAIT=1
+.venv/bin/python - "$LLM_NAME" > logs/resume-$SLURM_JOB_ID-queue.txt <<'PY'
+import glob, json, os, sys
+for p in sorted(glob.glob("output/fischertechnik_lab_*/*/experiment_results/run_info.json")):
+    r = json.load(open(p))
+    if (r.get("model_info") or {}).get("name") == sys.argv[1] and r.get("status") == "interrupted":
+        ctx = os.path.basename(r.get("context_file") or "user_context.md")
+        print(r["run_name"], ctx, r["dataset"][-1])
+PY
+[ -s logs/resume-$SLURM_JOB_ID-queue.txt ] || { log "nothing to resume"; exit 0; }
+log "resuming $(wc -l < logs/resume-$SLURM_JOB_ID-queue.txt) interrupted runs"
 ENDPOINT_FILE=$REPO/logs/vllm_endpoint.env
 ch-run --bind ${SCRATCH}:/mnt \
     --set-env=LD_LIBRARY_PATH=/usr/local/cuda-13.0/compat:/mnt/vllm/nvml \
@@ -62,16 +73,6 @@ printf 'VLLM_BASE_URL=http://%s:%s/v1\nVLLM_MODEL=%s\nVLLM_MODEL_REPO=%s\nVLLM_J
     "$(hostname)" "$PORT" "$LLM_NAME" "$LLM_MODEL" "$SLURM_JOB_ID" > "$ENDPOINT_FILE"
 log "vLLM ready ($LLM_MODEL)"
 
-export LLM_TEMPERATURE=0.2 CODEGEN_CONCURRENCY_JOIN=end RUN_TIMEOUT=${RUN_TIMEOUT:-6h} WAIT=1
-.venv/bin/python - "$LLM_NAME" > logs/resume-$SLURM_JOB_ID-queue.txt <<'PY'
-import glob, json, os, sys
-for p in sorted(glob.glob("output/fischertechnik_lab_*/*/experiment_results/run_info.json")):
-    r = json.load(open(p))
-    if (r.get("model_info") or {}).get("name") == sys.argv[1] and r.get("status") == "interrupted":
-        ctx = os.path.basename(r.get("context_file") or "user_context.md")
-        print(r["run_name"], ctx, r["dataset"][-1])
-PY
-log "resuming $(wc -l < logs/resume-$SLURM_JOB_ID-queue.txt) interrupted runs"
 xargs -P ${POOL_SIZE:-3} -L 1 bash -c 'declare -x RESUME_$2=$0; TAG=resume CONTEXT=$1 scripts/run_llm_experiments.sh compiler $2' \
     < logs/resume-$SLURM_JOB_ID-queue.txt
 log "LLM work done; stopping vLLM"
