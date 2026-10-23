@@ -90,7 +90,7 @@ def main():
     model_info = {"name": model_name, "base_url": ep["base_url"], "checkpoint": ep.get("model_repo"),
                   "server_job": ep.get("job"), "generation": gen, "architecture": "single-agent",
                   "codegen_mode": "single-agent",
-                  "context_clear_trigger_tokens": int(os.getenv("CONTEXT_CLEAR_TRIGGER", "60000")),
+                  "context_clear_trigger_tokens": int(os.getenv("CONTEXT_CLEAR_TRIGGER", "40000")), "clear_tool_inputs": True,
                   "served": pipeline.describe_model(ep["base_url"], ep["api_key"], model_name)}
     telemetry.CURRENT = Telemetry(str(res))
     graph, sandbox = make_single_agent(

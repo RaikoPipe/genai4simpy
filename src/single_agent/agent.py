@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import ClearToolUsesEdit, ContextEditingMiddleware
+from langchain.agents.middleware import AgentMiddleware, ClearToolUsesEdit, ContextEditingMiddleware
 from langchain_core.tools import tool
 
 from src.genai4simpy_agent.prompts import OUTPUT_CONTRACT
@@ -59,6 +59,53 @@ its own cases.
 """
 
 
+class ContextOverflowGuard(AgentMiddleware):
+    """If the server rejects a request for exceeding the context window, compress all but the
+    last ``keep`` tool exchanges to placeholders and retry once (the approximate token count used
+    by context clearing can underestimate)."""
+
+    def __init__(self, keep: int = 4):
+        super().__init__()
+        self.keep = keep
+
+    def _compress(self, request):
+        from langchain_core.messages import AIMessage, ToolMessage
+        msgs = list(request.messages)
+        tool_idx = [i for i, m in enumerate(msgs) if isinstance(m, ToolMessage)]
+        old = set(tool_idx[:-self.keep]) if len(tool_idx) > self.keep else set()
+        cut_ids = {msgs[i].tool_call_id for i in old}
+        out = []
+        for i, m in enumerate(msgs):
+            if i in old:
+                m = m.model_copy(update={"content": "[cleared: context limit]"})
+            elif isinstance(m, AIMessage) and m.tool_calls and any(tc["id"] in cut_ids for tc in m.tool_calls):
+                m = m.model_copy(update={"tool_calls": [
+                    {**tc, "args": {k: "[cleared]" for k in tc["args"]}} if tc["id"] in cut_ids else tc
+                    for tc in m.tool_calls]})
+            out.append(m)
+        return request.override(messages=out)
+
+    @staticmethod
+    def _is_overflow(exc) -> bool:
+        return "maximum context length" in str(exc)
+
+    def wrap_model_call(self, request, handler):
+        try:
+            return handler(request)
+        except Exception as exc:
+            if not self._is_overflow(exc):
+                raise
+            return handler(self._compress(request))
+
+    async def awrap_model_call(self, request, handler):
+        try:
+            return await handler(request)
+        except Exception as exc:
+            if not self._is_overflow(exc):
+                raise
+            return await handler(self._compress(request))
+
+
 def make_single_agent(model, workspace: str, extra_middleware: list | None = None,
                       sandbox_timeout: int = 600):
     """Return (agent graph, sandbox). The caller closes the sandbox when the run ends."""
@@ -72,10 +119,10 @@ def make_single_agent(model, workspace: str, extra_middleware: list | None = Non
     def python(code: str) -> str:
         return sandbox.run(code)
 
-    middleware = [*(extra_middleware or []),
+    middleware = [*(extra_middleware or []), ContextOverflowGuard(),
                   ContextEditingMiddleware(edits=[ClearToolUsesEdit(
-                      trigger=int(os.getenv("CONTEXT_CLEAR_TRIGGER", "60000")), keep=6,
-                      placeholder="[older tool output cleared to save context]")])]
+                      trigger=int(os.getenv("CONTEXT_CLEAR_TRIGGER", "40000")), keep=6, clear_tool_inputs=True,
+                      placeholder="[older tool call cleared to save context; files in the workspace are unchanged]")])]
     graph = create_agent(model=model, tools=[python], system_prompt=SYSTEM_PROMPT, middleware=middleware,
                          name="single-agent")
     return graph, sandbox

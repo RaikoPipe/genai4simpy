@@ -23,3 +23,27 @@ def test_timeout_restarts_session(tmp_path):
         assert sb.restarts == 1
     finally:
         sb.close()
+
+
+def test_overflow_guard_compresses_and_retries():
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+    from src.single_agent.agent import ContextOverflowGuard
+
+    class Req:
+        def __init__(self, messages): self.messages = messages
+        def override(self, messages): return Req(messages)
+    msgs = [HumanMessage("go")]
+    for i in range(8):
+        msgs += [AIMessage("", tool_calls=[{"name": "python", "id": f"c{i}", "args": {"code": "x" * 100}}]),
+                 ToolMessage("out" * 100, tool_call_id=f"c{i}")]
+    calls = []
+    def handler(req):
+        calls.append(req)
+        if len(calls) == 1:
+            raise ValueError("This model's maximum context length is 131072 tokens")
+        return "ok"
+    assert ContextOverflowGuard(keep=4).wrap_model_call(Req(msgs), handler) == "ok"
+    retried = calls[1].messages
+    cleared = [m for m in retried if isinstance(m, ToolMessage) and m.content == "[cleared: context limit]"]
+    assert len(cleared) == 4 and retried[-1].content == "out" * 100
+    assert retried[1].tool_calls[0]["args"]["code"] == "[cleared]"
