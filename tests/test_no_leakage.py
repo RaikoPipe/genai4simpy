@@ -45,3 +45,13 @@ def test_prompts_and_tool_descriptions_are_dataset_neutral(audit):
                 if re.search(r"(?<![A-Za-z0-9_])" + re.escape(v) + r"(?![A-Za-z0-9_])", text):
                     hits.append(f"{agent}/{where}: {v}")
     assert not hits, "target-system vocabulary leaked:\n" + "\n".join(sorted(set(hits))[:40])
+
+
+def test_single_agent_prompt_is_dataset_neutral(tmp_path):
+    from src.single_agent.agent import SYSTEM_PROMPT, make_single_agent
+    from langchain_core.language_models.fake_chat_models import FakeListChatModel
+    graph, sb = make_single_agent(FakeListChatModel(responses=["x"]), str(tmp_path))
+    sb.close()
+    vocab = _vocabulary()
+    hits = [v for v in vocab if re.search(r"(?<![A-Za-z0-9_])" + re.escape(v) + r"(?![A-Za-z0-9_])", SYSTEM_PROMPT)]
+    assert not hits, hits

@@ -62,7 +62,8 @@ def run_condition(rd: str):
         quant = "int4" if ("int4" in name.lower() or "awq" in ckpt.lower()) else "bf16"
         llm = f"qwen3.6-{quant}" if "3.6" in name else (f"qwen3.8-{quant}" if "3.8" in name else name)
         ctx = "semantics" if "semantics" in str(info.get("context_file")) else "full"
-        return llm, ctx, mi.get("codegen_mode", "llm"), info.get("status", "?")
+        arch = "single-agent" if mi.get("architecture") == "single-agent" else mi.get("codegen_mode", "llm")
+        return llm, ctx, arch, info.get("status", "?")
     return KNOWN.get(run)
 
 
