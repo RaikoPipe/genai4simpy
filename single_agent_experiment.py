@@ -39,10 +39,36 @@ def _term(signum, frame):
     raise SystemExit(f"signal {signum}")
 
 
+MAX_CONTINUATIONS = int(os.getenv("SINGLE_AGENT_MAX_CONTINUATIONS", "5"))
+CONFIG = {"recursion_limit": RECURSION_LIMIT, "configurable": {"thread_id": "run"}}
+
+
+def _continuation_needed(graph, workspace: Path) -> str | None:
+    """Neutral nudge when the agent stopped early: empty final reply or no deliverable yet."""
+    msgs = graph.get_state(CONFIG).values.get("messages", [])
+    last = msgs[-1] if msgs else None
+    empty = last is not None and not str(getattr(last, "content", "")).strip() and not getattr(last, "tool_calls", None)
+    if not (workspace / "simulation.py").exists():
+        return "simulation.py does not exist yet in the workspace. Continue the task until it is written and validated."
+    if empty:
+        return "Your last reply was empty. Continue the task, or give the final summary if you are done."
+    return None
+
+
+async def _run(graph, message: str, log, workspace: Path) -> int:
+    await _stream(graph, message, log)
+    n = 0
+    while n < MAX_CONTINUATIONS and (nudge := _continuation_needed(graph, workspace)):
+        n += 1
+        print(f"\n[harness] continuation {n}: {nudge}", file=log, flush=True)
+        await _stream(graph, nudge, log)
+    return n
+
+
 async def _stream(graph, message: str, log) -> None:
     tel = telemetry.CURRENT
     async for event in graph.astream_events({"messages": [HumanMessage(content=message)]},
-                                            config={"recursion_limit": RECURSION_LIMIT}, version="v2"):
+                                            config=CONFIG, version="v2"):
         kind, name, run_id = event.get("event", ""), event.get("name", ""), event.get("run_id", "")
         label = _agent_from_ns(event.get("metadata", {}))
         if kind == "on_chat_model_start":
@@ -99,11 +125,11 @@ def main():
     message = ("Here are notes on the event log from the person who provided it:\n\n"
                + (context.strip() or "(no notes)") + "\n\nBuild and validate the simulation model now.")
     started, t0 = datetime.now(timezone.utc).isoformat(), time.perf_counter()
-    status, error, tb = "success", None, None
+    status, error, tb, continuations = "success", None, None, None
     print(f"Run directory: {run_dir}", flush=True)
     with open(res / "terminal.log", "a", encoding="utf-8") as log:
         try:
-            asyncio.run(_stream(graph, message, log))
+            continuations = asyncio.run(_run(graph, message, log, ws))
         except (KeyboardInterrupt, SystemExit) as exc:
             status, error, tb = "interrupted", f"{type(exc).__name__}: {exc}", traceback.format_exc()
         except GraphRecursionError as exc:
@@ -126,7 +152,8 @@ def main():
             "elapsed_str": str(timedelta(seconds=int(elapsed))), "run_dir": str(run_dir),
             "model": model_name, "model_info": model_info, "telemetry_totals": tel["totals"],
             "telemetry_events": tel["event_counts"], "context_file": context_label,
-            "deliverable_written": (sim_dir / "simulation.py").exists(), "sandbox_restarts": sandbox.restarts}
+            "deliverable_written": (sim_dir / "simulation.py").exists(), "sandbox_restarts": sandbox.restarts,
+            "harness_continuations": continuations}
     json.dump(info, open(res / "run_info.json", "w"), indent=2)
     with open(res / "run_info_history.jsonl", "a") as f:
         f.write(json.dumps(info) + "\n")

@@ -123,6 +123,8 @@ def make_single_agent(model, workspace: str, extra_middleware: list | None = Non
                   ContextEditingMiddleware(edits=[ClearToolUsesEdit(
                       trigger=int(os.getenv("CONTEXT_CLEAR_TRIGGER", "40000")), keep=6, clear_tool_inputs=True,
                       placeholder="[older tool call cleared to save context; files in the workspace are unchanged]")])]
+    from langgraph.checkpoint.memory import InMemorySaver
+    # Checkpointer: the driver can continue the same conversation (see single_agent_experiment.py).
     graph = create_agent(model=model, tools=[python], system_prompt=SYSTEM_PROMPT, middleware=middleware,
-                         name="single-agent")
+                         name="single-agent", checkpointer=InMemorySaver())
     return graph, sandbox

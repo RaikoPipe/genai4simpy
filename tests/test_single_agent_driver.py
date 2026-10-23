@@ -39,3 +39,28 @@ def test_driver_end_to_end(tmp_path, monkeypatch):
         assert os.path.exists(f"{rd}/reports/simulation/simulation.py")
     finally:
         shutil.rmtree("output/fischertechnik_lab_C/dryrun", ignore_errors=True)
+
+
+def test_driver_nudges_after_empty_reply(tmp_path, monkeypatch):
+    import single_agent_experiment as sae
+    msgs = iter([
+        AIMessage(content=""),                      # premature empty stop -> harness continues
+        AIMessage(content="", tool_calls=[{"name": "python", "id": "c1",
+                                           "args": {"code": f"open('simulation.py','w').write(\"{SIM}\")"}}]),
+        AIMessage(content="Done."),
+    ])
+    monkeypatch.setattr(sae.pipeline, "resolve_endpoint", lambda: {"base_url": "http://x/v1", "api_key": "k", "model": "fake"})
+    monkeypatch.setattr(sae.pipeline, "make_model", lambda *a, **k: (_ToolFake(messages=msgs, disable_streaming=True), {}))
+    monkeypatch.setattr(sae.pipeline, "describe_model", lambda *a, **k: {})
+    monkeypatch.setattr(sae.pipeline, "_generate_run_name", lambda: "dryrun2")
+    monkeypatch.setattr(sys, "argv", ["x", "-d", "data/fischertechnik_lab_C/block-C.csv", "--context", "n"])
+    import shutil
+    try:
+        try:
+            sae.main()
+        except SystemExit:
+            pass
+        info = json.load(open("output/fischertechnik_lab_C/dryrun2/experiment_results/run_info.json"))
+        assert info["deliverable_written"] and info["harness_continuations"] == 1
+    finally:
+        shutil.rmtree("output/fischertechnik_lab_C/dryrun2", ignore_errors=True)
