@@ -60,27 +60,40 @@ its own cases.
 
 
 class ContextOverflowGuard(AgentMiddleware):
-    """If the server rejects a request for exceeding the context window, compress all but the
-    last ``keep`` tool exchanges to placeholders and retry once (the approximate token count used
-    by context clearing can underestimate)."""
+    """If the server rejects a request for exceeding the context window, compress the history and
+    retry (the approximate token count used by context clearing can underestimate). Escalates:
+    1) clear all but the last ``keep`` tool exchanges and cap oversized kept tool inputs/outputs
+    (e.g. a degenerate multi-thousand-line code argument), 2) keep only the last exchange."""
+
+    MAX_KEPT_CHARS = 8000
 
     def __init__(self, keep: int = 4):
         super().__init__()
         self.keep = keep
 
-    def _compress(self, request):
+    @classmethod
+    def _cap(cls, v):
+        if isinstance(v, str) and len(v) > cls.MAX_KEPT_CHARS:
+            h = cls.MAX_KEPT_CHARS // 2
+            return v[:h] + f"\n... [{len(v) - cls.MAX_KEPT_CHARS} characters cleared: context limit] ...\n" + v[-h:]
+        return v
+
+    def _compress(self, request, keep: int):
         from langchain_core.messages import AIMessage, ToolMessage
         msgs = list(request.messages)
         tool_idx = [i for i, m in enumerate(msgs) if isinstance(m, ToolMessage)]
-        old = set(tool_idx[:-self.keep]) if len(tool_idx) > self.keep else set()
+        old = set(tool_idx[:-keep]) if len(tool_idx) > keep else set()
         cut_ids = {msgs[i].tool_call_id for i in old}
         out = []
         for i, m in enumerate(msgs):
             if i in old:
                 m = m.model_copy(update={"content": "[cleared: context limit]"})
-            elif isinstance(m, AIMessage) and m.tool_calls and any(tc["id"] in cut_ids for tc in m.tool_calls):
-                m = m.model_copy(update={"tool_calls": [
-                    {**tc, "args": {k: "[cleared]" for k in tc["args"]}} if tc["id"] in cut_ids else tc
+            elif isinstance(m, ToolMessage):
+                m = m.model_copy(update={"content": self._cap(m.content)})
+            elif isinstance(m, AIMessage) and m.tool_calls:
+                m = m.model_copy(update={"content": self._cap(m.content), "tool_calls": [
+                    {**tc, "args": {k: "[cleared]" if tc["id"] in cut_ids else self._cap(v)
+                                    for k, v in tc["args"].items()}}
                     for tc in m.tool_calls]})
             out.append(m)
         return request.override(messages=out)
@@ -90,20 +103,20 @@ class ContextOverflowGuard(AgentMiddleware):
         return "maximum context length" in str(exc)
 
     def wrap_model_call(self, request, handler):
-        try:
-            return handler(request)
-        except Exception as exc:
-            if not self._is_overflow(exc):
-                raise
-            return handler(self._compress(request))
+        for keep in (None, self.keep, 1):
+            try:
+                return handler(request if keep is None else self._compress(request, keep))
+            except Exception as exc:
+                if keep == 1 or not self._is_overflow(exc):
+                    raise
 
     async def awrap_model_call(self, request, handler):
-        try:
-            return await handler(request)
-        except Exception as exc:
-            if not self._is_overflow(exc):
-                raise
-            return await handler(self._compress(request))
+        for keep in (None, self.keep, 1):
+            try:
+                return await handler(request if keep is None else self._compress(request, keep))
+            except Exception as exc:
+                if keep == 1 or not self._is_overflow(exc):
+                    raise
 
 
 def make_single_agent(model, workspace: str, extra_middleware: list | None = None,

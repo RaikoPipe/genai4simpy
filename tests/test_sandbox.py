@@ -47,3 +47,27 @@ def test_overflow_guard_compresses_and_retries():
     cleared = [m for m in retried if isinstance(m, ToolMessage) and m.content == "[cleared: context limit]"]
     assert len(cleared) == 4 and retried[-1].content == "out" * 100
     assert retried[1].tool_calls[0]["args"]["code"] == "[cleared]"
+
+
+def test_overflow_guard_caps_oversized_kept_call_and_escalates():
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+    from src.single_agent.agent import ContextOverflowGuard
+
+    class Req:
+        def __init__(self, messages): self.messages = messages
+        def override(self, messages): return Req(messages)
+    msgs = [HumanMessage("go")]
+    for i in range(3):
+        msgs += [AIMessage("", tool_calls=[{"name": "python", "id": f"c{i}", "args": {"code": "y" * 50000}}]),
+                 ToolMessage("out", tool_call_id=f"c{i}")]
+    calls = []
+    def handler(req):
+        calls.append(req)
+        if len(calls) < 3:
+            raise ValueError("This model's maximum context length is 131072 tokens")
+        return "ok"
+    assert ContextOverflowGuard(keep=4).wrap_model_call(Req(msgs), handler) == "ok"
+    second, third = calls[1].messages, calls[2].messages
+    assert len(second[-2].tool_calls[0]["args"]["code"]) < 9000           # kept but capped
+    assert third[1].tool_calls[0]["args"]["code"] == "[cleared]"         # escalation: keep 1
+    assert third[-2].tool_calls[0]["args"]["code"] != "[cleared]"
