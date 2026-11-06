@@ -119,6 +119,8 @@ def main():
                      + glob.glob("data/holdout2/block-G*.csv"))
     only = os.environ.get("ONLY_ARMS")          # e.g. "simod": re-score a subset of arms
     keep = (lambda arm: arm == only or arm.startswith(only + ":")) if only else (lambda arm: True)
+    if os.environ.get("ARM_CONTAINS"):          # e.g. "single-agent": score only those runs
+        keep = (lambda k, sub: lambda arm: k(arm) and sub in arm)(keep, os.environ["ARM_CONTAINS"])
     jobs = []
     if os.environ.get("TARGETS"):                # e.g. "G" to score only tier-2 blocks
         holdout = [h for h in holdout if h[0] in os.environ["TARGETS"]]
