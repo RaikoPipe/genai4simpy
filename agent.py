@@ -67,6 +67,7 @@ from src.data_extraction_tools.routing import make_routing_tool
 from src.genai4simpy_agent.spec import SpecStore, make_spec_tools, make_spec_status_tool
 from src.genai4simpy_agent.verification import make_verification_tools
 from src.genai4simpy_agent.compiler import make_compile_tool
+from src.single_agent.agent import ContextOverflowGuard  # escalating compress-and-retry on context overflow
 from src.genai4simpy_agent.spec_drafting import (make_drafting_tools, make_deviation_tool,
                                                  spec_evidence_deviations)
 from src.genai4simpy_agent.tools import (
@@ -582,7 +583,7 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
     ctx_trigger = int(os.getenv("CONTEXT_CLEAR_TRIGGER", "40000"))
 
     def _middleware(filesystem: bool = True, extra: list | None = None) -> list:
-        mw = [ModelRetryMiddleware(), ToolThrashGuardMiddleware(), TodoListMiddleware(),
+        mw = [ModelRetryMiddleware(), ToolThrashGuardMiddleware(), ContextOverflowGuard(), TodoListMiddleware(),
               ContextEditingMiddleware(edits=[ClearToolUsesEdit(
                   trigger=ctx_trigger, keep=4,
                   placeholder="[older tool result cleared to save context — re-run the tool or read_spec if needed]")])]
@@ -737,7 +738,7 @@ def create_run_agent(dataset_name: str, run_name: str, data_path: str, model_nam
         tools=orchestrator_tools,
         system_prompt=orchestrator_prompt,
         subagents=[built[n] for n in phase_agents],
-        middleware=[ModelRetryMiddleware(), ToolThrashGuardMiddleware()],
+        middleware=[ModelRetryMiddleware(), ToolThrashGuardMiddleware(), ContextOverflowGuard()],
     ).with_config({"recursion_limit": RECURSION_LIMIT})
 
     return {
