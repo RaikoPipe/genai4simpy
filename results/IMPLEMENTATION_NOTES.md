@@ -114,3 +114,28 @@ Findings
 
 Remaining limitations: one model family; one factory; tier-2 has a single block; hold-out flow time is
 still underestimated by the discovery arm (cause only partly the concurrency join, see above).
+
+## Single-agent baseline and decision gate (2026-11)
+
+Single agent (one LLM + persistent Python sandbox, results/score_single_agent): Qwen3.6
+in-sample flow-time |bias| 78-234 % (pipeline 4.5-16.8 %), ~1/3 of deliverables crash in scoring;
+Qwen3.8 runs mostly cut by the time limit. The task decomposition is what makes Qwen usable.
+
+Section-swap ablation (analysis/section_ablation.py, results/section_ablation*): replace one
+spec section of each frozen v1 run by the deterministic-discovery version.
+- full context: the LLM's early-exit override (exits = 0, following the context file's
+  "absence = truncation") is the main harm (in-sample completed cases 75 % -> 8 %).
+- semantics: LLM decisions ~neutral except intra-case concurrency pairs (no concurrency:
+  hold-out flow 17.7 -> 10.4 %, but in-sample 4.5 -> 9.7 % and overlap KPI 100 % off).
+- all arms underpredict H completions: interior case stops are block specific
+  (A 10/18, B 24/38, C 24/37 vs H2 7/32, G1 4/13). Part are rejections at human review
+  (human_workstation_green_button_pressed = 0 -> case never completes; B 14/30 reviews,
+  other blocks 0-20 %); the semantics context calls this column "not needed".
+
+Decision gate (src/genai4simpy_agent/decision_gate.py, results/decision_gate): decisions
+(concurrent pairs, priority classes, early exits, arrival model) that deviate from the evidence
+default are refit on the first 50/60/70 % of the training window and scored on the rest; a
+deviation is kept only if reverting it costs > 2 points. Offline on the 30 frozen runs:
+full ctx flow |bias| in/cross/hold-out 16.8/28.4/21.9 -> 10.5/17.9/16.3; semantics
+4.5/13.1/17.7 -> 6.0/14.4/13.3 (overlap fidelity 33 -> 42 % off). Runs in experiment.py as a
+deterministic end-of-run stage (DECISION_GATE=off, DECISION_GATE_KEYS to restrict).
