@@ -274,6 +274,25 @@ def _write_budget_exhausted_report(run_dir: Path, run_name: str, error: str) -> 
 
 
 # --- Experiment Driver ---
+def _decision_gate(status: str, model_info: dict, run_dir: Path, data_path: str, results_dir: Path) -> dict | None:
+    """Deterministic end-of-run stage (compiler mode): keep a modelling decision that deviates
+    from the evidence default only if it validates on temporal splits of the training log
+    (src/genai4simpy_agent/decision_gate.py). DECISION_GATE=off disables it;
+    DECISION_GATE_KEYS limits which decisions may be reverted."""
+    if status != "success" or model_info.get("codegen_mode") != "compiler" or os.getenv("DECISION_GATE", "on") == "off":
+        return None
+    from src.genai4simpy_agent.decision_gate import DECISION_KEYS, apply_gate
+    keys = tuple(k for k in os.getenv("DECISION_GATE_KEYS", ",".join(DECISION_KEYS)).split(",") if k)
+    try:
+        info = apply_gate(str(run_dir), data_path, os.getenv("CODEGEN_CONCURRENCY_JOIN", "next"), keys)
+    except Exception as exc:
+        info = {"error": f"{type(exc).__name__}: {exc}"}
+    with open(results_dir / "decision_gate.json", "w") as f:
+        json.dump(info, f, indent=2, default=str)
+    print(f"🚦 Decision gate: {info.get('reverted', info.get('error'))}")
+    return {k: info[k] for k in ("deviations", "kept", "reverted", "not_gated", "losses", "error") if k in info}
+
+
 def _install_signal_handlers() -> None:
     """Turn SIGTERM into SystemExit so an interrupted run still writes run_info.json."""
     import signal
@@ -365,6 +384,7 @@ def run_experiment(data_path: str, num_replications: int, context: str, model_na
         telemetry.CURRENT.close()
         telemetry.CURRENT = None
         spec_sections = run_artifacts["spec_store"].completeness()
+        gate_info = _decision_gate(status, model_info, run_dir, data_path, experiment_results_dir)
 
         run_info = {
             "run_name": run_name,
@@ -388,6 +408,7 @@ def run_experiment(data_path: str, num_replications: int, context: str, model_na
             "context_file": context_label,
             "evaluation_report_written": (run_dir / "reports" / "evaluation_report.md").exists(),
             "resumed": resume_run is not None,
+            "decision_gate": gate_info,
         }
 
         with open(experiment_results_dir / "run_info.json", "w") as f:

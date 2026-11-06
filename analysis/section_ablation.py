@@ -7,10 +7,11 @@ on all blocks (in-sample, cross-block, hold-out H*, G*). A swap that lowers |bia
 version of that section hurt; one that raises it means the LLM's version helped.
 
 Swaps (LLM spec <- deterministic): arrivals, initial_state, control_policies, durations,
-failures, variant_mix, early_exit, routing (resources + variants + eligible resources, keeping the
+failures, variant_mix, early_exit, concurrency (clear the LLM's intra-case concurrency flags), routing (resources + variants + eligible resources, keeping the
 LLM's durations/failures), all (= deterministic spec), none (= control).
 
     M=100 WORKERS=15 python analysis/section_ablation.py
+    SWAPS="none concurrency" JOIN=next SCORE_OUT=results/section_ablation_next python analysis/section_ablation.py
 """
 import copy
 import json
@@ -32,8 +33,9 @@ WORKERS = int(os.environ.get("WORKERS", 15))
 OUT = os.environ.get("SCORE_OUT", "results/section_ablation")
 RUNS = os.environ.get("RUNS_FROM", "results/final_v1/scores.csv")
 TARGETS = ["A", "B", "C", "H1", "H2", "H3", "H4", "H5", "G1"]
-SWAPS = ["none", "arrivals", "initial_state", "control_policies", "durations", "failures",
-         "variant_mix", "early_exit", "routing", "all"]
+SWAPS = os.environ.get("SWAPS", "none arrivals initial_state control_policies durations failures "
+                       "variant_mix early_exit routing all").split()
+JOIN = os.environ.get("JOIN", "end")      # compiler concurrency join (v1 "end", v2 "next")
 
 
 def _by_name(items):
@@ -41,6 +43,10 @@ def _by_name(items):
 
 
 def swap(llm: dict, det: dict, which: str) -> dict:
+    if "+" in which:                      # combined swaps, e.g. "early_exit+concurrency"
+        for w in which.split("+"):
+            llm = swap(llm, det, w)
+        return llm
     s = copy.deepcopy(llm)
     if which == "none":
         return s
@@ -75,6 +81,11 @@ def swap(llm: dict, det: dict, which: str) -> dict:
             for k in ("early_exit_probability", "early_exit_after_n_steps", "early_exit_after"):
                 v[k] = copy.deepcopy(d.get(k, 0.0 if k == "early_exit_probability" else {}))
         return s
+    if which == "concurrency":            # LLM spec without intra-case concurrency flags
+        for v in s["variants"]:
+            for st in v["steps"]:
+                st["concurrent_with_previous"] = False
+        return s
     if which == "routing":
         lact = _by_name(s["activities"])
         acts = copy.deepcopy(det["activities"])
@@ -101,7 +112,7 @@ def build_models() -> pd.DataFrame:
         for w in SWAPS:
             path = f"{OUT}/models/{src}_{run}_{w}.py"
             try:
-                code = compile_spec(swap(llm, det, w), concurrency_join="end")
+                code = compile_spec(swap(llm, det, w), concurrency_join=JOIN)
             except Exception as exc:
                 rows.append(dict(source=src, run=run, ctx=ctx, swap=w, path=None,
                                  error=f"compile: {type(exc).__name__}: {exc}"[:300]))
@@ -131,7 +142,7 @@ def main():
 
 
 def summarize(df: pd.DataFrame) -> None:
-    df = df[df.kpi.isin(["flow_time_completed_s", "completed_cases"])].copy()
+    df = df[df.kpi.isin(["flow_time_completed_s", "completed_cases", "overlapping_steps_per_case"])].copy()
     df["ctx"] = df.arm.str.split("|").str[0]
     df["swap"] = df.arm.str.split("|").str[1].str.split("#").str[0]
     df["run"] = df.arm.str.split("#").str[1]
@@ -147,7 +158,7 @@ def summarize(df: pd.DataFrame) -> None:
          .round(2).reset_index())
     g.to_csv(f"{OUT}/summary.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_rows", 500):
-        for kp in ("flow_time_completed_s", "completed_cases"):
+        for kp in ("flow_time_completed_s", "completed_cases", "overlapping_steps_per_case"):
             print(f"\n== {kp}: mean |bias| % (delta vs none)")
             p = g[g.kpi == kp].pivot_table(index=["ctx", "swap"], columns="pair", values=["abs_bias", "delta"])
             print(p.round(1).to_string())
