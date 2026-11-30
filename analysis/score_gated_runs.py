@@ -30,12 +30,14 @@ WORKERS = int(os.environ.get("WORKERS", 15))
 OUT = os.environ.get("SCORE_OUT", "results/gated_v2")
 STARTED_AFTER = os.environ.get("STARTED_AFTER", "2026-11-06T09")
 JOIN = os.environ.get("JOIN", "end")          # as CODEGEN_CONCURRENCY_JOIN in the runs
+MARGINS = tuple(float(x) for x in os.environ.get("MARGINS", "0 1").split())   # current gate: 2
 KPIS = ["flow_time_completed_s", "completed_cases", "overlapping_steps_per_case"]
 
 
 def runs():
     recs = [json.loads(x) for x in open("results/runs.jsonl") if x.strip()]
-    return [r for r in recs if str(r.get("started_at")) >= STARTED_AFTER]
+    excl = set(os.environ.get("EXCLUDE", "").split())       # runs replaced by re-runs
+    return [r for r in recs if str(r.get("started_at")) >= STARTED_AFTER and r["run_name"] not in excl]
 
 
 def _offline(r):
@@ -55,8 +57,33 @@ def _offline(r):
             paths[label] = p
         except Exception as exc:
             return dict(run=r["run_name"], error=f"compile {label}: {type(exc).__name__}: {exc}"[:300])
-    return dict(run=r["run_name"], reverted=g["reverted"], kept=g["kept"], paths=paths,
-                losses={k: v["loss"] for k, v in g["validation"].items()})
+    return dict(run=r["run_name"], reverted=g["reverted"], kept=g["kept"], deviations=g["deviations"],
+                paths=paths, losses={k: v["loss"] for k, v in g["validation"].items()},
+                gated_decisions=g["gated"], default=g["default"])
+
+
+def _reverted(info: dict, margin: float) -> set:
+    """Decisions the gate reverts at ``margin`` (same rule as decision_gate.gate)."""
+    ls = info.get("losses") or {}
+    base = ls.get("spec")
+    return {k for k in info.get("deviations") or []
+            if base is None or (ls.get(f"revert:{k}") is not None and ls[f"revert:{k}"] <= base + margin)}
+
+
+def _partial(r: dict, paths: dict, info: dict, rev: set, m: float) -> str:
+    """Model with only ``rev`` reverted (built from the ungated spec, evidence default spec)."""
+    from src.data_extraction_tools.eventlog import build_instances
+    rep = f"{r['run_dir']}/reports"
+    ung = f"{rep}/simulation_spec_ungated.json"
+    spec = json.load(open(ung if os.path.exists(ung) else f"{rep}/simulation_spec.json"))
+    inst, meta = build_instances(pd.read_csv(r["data_path"]), SCHEMA)
+    default_spec = G.spec_from_decisions(inst, float(meta["T"]), meta["t0"], info["default"])
+    llm = G.decisions_from_spec(spec)
+    gated = {**llm, **{k: info["default"][k] for k in rev}}
+    p = f"{OUT}/models/{r['dataset'][-1]}_{r['run_name']}_m{m:g}.py"
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(compile_spec(G.revert_decisions(spec, default_spec, gated, sorted(rev)), concurrency_join=JOIN))
+    return p
 
 
 def main():
@@ -69,7 +96,7 @@ def main():
     with open(f"{OUT}/gate_offline.jsonl", "w") as f:
         for v in off.values():
             f.write(json.dumps(v) + "\n")
-    jobs = []
+    jobs, aliases = [], {}
     for r in rs:
         src, ctx = r["dataset"][-1], "semantics" if "semantics" in str(r["context_file"]) else "full"
         sim = f"{r['run_dir']}/reports/simulation"
@@ -82,8 +109,20 @@ def main():
                 print("skip", r["run_name"], o["error"])
                 continue
             paths = o["paths"]
+        info = (json.load(open(f"{r['run_dir']}/experiment_results/decision_gate.json"))
+                if r["status"] == "success" else off[r["run_name"]])
+        cur = set(info.get("reverted") or [])
+        for m in MARGINS:                          # gate decisions at other tie margins
+            rev = _reverted(info, m)
+            if rev == cur:
+                aliases.setdefault(r["run_name"], {})[f"m{m:g}"] = "gated"
+            elif not rev:
+                aliases.setdefault(r["run_name"], {})[f"m{m:g}"] = "ungated"
+            else:
+                paths[f"m{m:g}"] = _partial(r, paths, info, rev, m)
         for label, p in paths.items():
             jobs += [(src, t, f"{ctx}|{label}|{r['status']}#{r['run_name']}", p) for t in TARGETS]
+    json.dump(aliases, open(f"{OUT}/margin_aliases.json", "w"), indent=1)
     print(f"{len(jobs)} evaluations", flush=True)
     rows = []
     with Pool(WORKERS) as pool:
@@ -101,7 +140,12 @@ def summarize():
     d = pd.read_csv(f"{OUT}/scores.csv")
     err = d[d.kpi == "error"]
     d = d[d.kpi.isin(KPIS)].copy()
-    d["ctx"], d["arm2"] = d.arm.str.split("|").str[0], "v2-" + d.arm.str.split("|").str[1]
+    d["run"] = d.arm.str.split("#").str[1]
+    d["lab"] = d.arm.str.split("|").str[1]
+    al = json.load(open(f"{OUT}/margin_aliases.json")) if os.path.exists(f"{OUT}/margin_aliases.json") else {}
+    extra = [d[(d.run == run) & (d.lab == src)].assign(lab=lab) for run, m in al.items() for lab, src in m.items()]
+    d = pd.concat([d, *extra], ignore_index=True)
+    d["ctx"], d["arm2"] = d.arm.str.split("|").str[0], "v2-" + d.lab.replace({"gated": "gated-m2"})
     f = pd.read_csv("results/final_v1/scores.csv")
     f = f[f.kpi.isin(KPIS) & f.target.isin(TARGETS)].copy()
     v1 = f[f.arm.str.contains("qwen3.6-bf16") & f.arm.str.contains("compiler")].copy()
