@@ -26,7 +26,18 @@ from src.genai4simpy_agent.spec_drafting import (activities_section, arrivals_se
 from src.genai4simpy_agent.verification import HEADLINE_KPIS, behavioural_check
 
 CUTS = (0.5, 0.6, 0.7)
-DECISION_KEYS = ("concurrent_pairs", "priority_classes", "include_early_exits", "arrival_model")
+DECISION_KEYS = ("concurrent_pairs", "priority_classes", "include_early_exits", "arrival_model", "initial_burst")
+# Decisions about the start of the window cannot be validated on a later part of it (the
+# validation part does not start at the window start): they are gated on the full training block.
+WINDOW_START_KEYS = ("initial_burst",)
+
+
+def _initial_burst(arr: dict[str, Any]) -> int | None:
+    d = (arr or {}).get("initial_burst")
+    if not d:
+        return None
+    v = (d.get("params") or {}).get("value", d.get("mean"))
+    return int(round(float(v))) if v is not None else None
 
 
 def decisions_from_spec(spec: dict[str, Any]) -> dict[str, Any]:
@@ -41,7 +52,8 @@ def decisions_from_spec(spec: dict[str, Any]) -> dict[str, Any]:
     return {"concurrent_pairs": sorted(map(list, pairs)),
             "priority_classes": sorted(c for c, q in qd.items() if q == "priority"),
             "include_early_exits": any(v.get("early_exit_probability", 0) > 0 for v in spec.get("variants", [])),
-            "arrival_model": (spec.get("arrivals") or {}).get("model")}
+            "arrival_model": (spec.get("arrivals") or {}).get("model"),
+            "initial_burst": _initial_burst(spec.get("arrivals"))}
 
 
 def default_decisions(inst: pd.DataFrame, T: float) -> dict[str, Any]:
@@ -53,7 +65,8 @@ def default_decisions(inst: pd.DataFrame, T: float) -> dict[str, Any]:
     return {"concurrent_pairs": sorted(default_concurrent_pairs(conc, inst["case_id"].nunique())),
             "priority_classes": sorted(c for c, r in disp.items() if r.get("fifo_rejected") and r.get("learned_activity_priority")),
             "include_early_exits": True,
-            "arrival_model": arrivals_section(inst, excl)["model"]}
+            "arrival_model": arrivals_section(inst, excl)["model"],
+            "initial_burst": None}
 
 
 def spec_from_decisions(inst: pd.DataFrame, T: float, t0: str, dec: dict[str, Any]) -> dict[str, Any]:
@@ -63,6 +76,9 @@ def spec_from_decisions(inst: pd.DataFrame, T: float, t0: str, dec: dict[str, An
     spec["activities"] = activities_section(inst, excl)
     model = dec.get("arrival_model")
     spec["arrivals"] = arrivals_section(inst, excl, model if model in ("two_regime_bursts", "renewal") else None)
+    if dec.get("initial_burst"):
+        spec["arrivals"]["initial_burst"] = {"family": "constant", "params": {"value": float(dec["initial_burst"])},
+                                             "source": "decision"}
     return spec
 
 
@@ -103,13 +119,17 @@ def validate(df: pd.DataFrame, schema: LogSchema | dict, candidates: dict[str, d
     out: dict[str, Any] = {name: {"by_cut": {}} for name in candidates}
     with tempfile.TemporaryDirectory() as tmp:
         for frac in cuts:
-            fit, val, wip = split_by_time(df, schema, frac)
+            if frac:
+                fit, val, wip = split_by_time(df, schema, frac)
+            else:                          # 0 = full block, in-sample (window-start decisions)
+                fit, val, wip = df, df, None
             inst, meta = build_instances(fit, schema)
             for name, dec in candidates.items():
                 try:
                     spec = spec_from_decisions(inst, float(meta["T"]), meta["t0"], dec)
-                    spec["initial_state"]["cases_in_progress"] = wip
-                    spec["initial_state"]["wip_at_start"] = len(wip)
+                    if wip is not None:
+                        spec["initial_state"]["cases_in_progress"] = wip
+                        spec["initial_state"]["wip_at_start"] = len(wip)
                     path = os.path.join(tmp, f"{name}_{frac}.py")
                     open(path, "w").write(compile_spec(spec, concurrency_join=concurrency_join))
                     r = behavioural_check(path, val, schema, spec["window"].get("terminal_activity"), m=m)
@@ -132,15 +152,24 @@ def gate(df: pd.DataFrame, schema: LogSchema | dict, spec: dict[str, Any], margi
     default = default_decisions(inst, float(meta["T"]))
     llm = decisions_from_spec(spec)
     diff = [k for k in DECISION_KEYS if _norm(llm[k]) != _norm(default[k])]
-    cands = {"spec": llm, "default": default}
+    split = {**llm, **{k: default[k] for k in WINDOW_START_KEYS}}   # no window-start burst at a cut
+    cands = {"spec": split, "default": default}
     for k in diff:
-        cands[f"revert:{k}"] = {**llm, k: default[k]}
+        if k not in WINDOW_START_KEYS:
+            cands[f"revert:{k}"] = {**split, k: default[k]}
     res = validate(df, schema, cands, **kw)
+    ws = [k for k in diff if k in WINDOW_START_KEYS]
+    if ws:                                  # full-block check, own baseline
+        kw0 = {**kw, "cuts": (0.0,)}
+        r0 = validate(df, schema, {"spec": llm, **{f"revert:{k}": {**llm, k: default[k]} for k in ws}}, **kw0)
+        res["spec@full"] = r0.pop("spec")
+        res.update(r0)
     base = res["spec"]["loss"]
     keep, revert = [], []
     for k in diff:
+        b = res["spec@full"]["loss"] if k in WINDOW_START_KEYS else base
         alt = res[f"revert:{k}"]["loss"]
-        if base is None or (alt is not None and alt <= base + margin):
+        if b is None or (alt is not None and alt <= b + margin):
             revert.append(k)          # deviation does not validate -> evidence default
         else:
             keep.append(k)
@@ -169,6 +198,8 @@ def revert_decisions(spec: dict[str, Any], default_spec: dict[str, Any], gated: 
         s["control_policies"] = copy.deepcopy(default_spec["control_policies"])
     if "arrival_model" in reverted:
         s["arrivals"] = copy.deepcopy(default_spec["arrivals"])
+    if "initial_burst" in reverted:
+        (s.get("arrivals") or {}).pop("initial_burst", None)
     if "concurrent_pairs" in reverted:
         pairs = {tuple(p) for p in gated["concurrent_pairs"]}
         for v in s["variants"]:

@@ -16,7 +16,7 @@ def _spec():
 def test_decisions_from_spec():
     d = G.decisions_from_spec(_spec())
     assert d == {"concurrent_pairs": [["/a", "/b"]], "priority_classes": ["x"],
-                 "include_early_exits": True, "arrival_model": "renewal"}
+                 "include_early_exits": True, "arrival_model": "renewal", "initial_burst": None}
 
 
 def test_norm_ignores_order():
@@ -51,3 +51,13 @@ def test_revert_early_exits_from_default_spec():
     assert out["variants"][0]["early_exit_probability"] == 0.6
     assert out["variants"][0]["early_exit_after_n_steps"] == {"2": 1.0}
     assert out["variants"][0]["steps"][1]["concurrent_with_previous"]       # other decisions untouched
+
+
+def test_initial_burst_decision_and_revert():
+    s = _spec()
+    s["arrivals"]["initial_burst"] = {"family": "constant", "params": {"value": 8.0}}
+    assert G.decisions_from_spec(s)["initial_burst"] == 8
+    assert G.decisions_from_spec(_spec())["initial_burst"] is None
+    out = G.revert_decisions(s, {}, {}, ["initial_burst"])
+    assert "initial_burst" not in out["arrivals"] and "initial_burst" in s["arrivals"]
+    assert "initial_burst" in G.WINDOW_START_KEYS

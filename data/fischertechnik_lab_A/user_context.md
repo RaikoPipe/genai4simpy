@@ -12,7 +12,7 @@ Phase 1 — Data Analysis
 
 Phase 2 — Topology Analysis
 
-- Treat the end-of-process warehouse-return sequence (hbw_1/get_empty_bucket, hbw_1/store, associated vgr transports) as canonical for every variant. Any absence is time-window truncation, not optionality.
+- Treat the end-of-process warehouse-return sequence (hbw_1/get_empty_bucket, hbw_1/store, associated vgr transports) as the canonical ending of a completed case for every variant. A missing return sequence is time-window truncation only for cases still in progress at the end of the window; cases that stop earlier (e.g. rejected at the human workstation) are real early exits and must be kept in the model.
 - WF_104 cross-line routing is intentional (two-stage design). Allow cross-line routing for this variant only.
 - Enforce role-based VGR assignment: vgr_2 performs the first transport, vgr_1 the rest (honor the documented exceptions in source data).
 - Model sorting ejection position as stochastic (uniform over {1,2,3}).
@@ -21,7 +21,7 @@ Phase 2 — Topology Analysis
 
 Phase 3 — Extraction Planning
 
-- Model inter-arrivals as two-phase: initial near-simultaneous burst (first 8 cases) followed by steady-state arrivals, as reflected in the data.
+- Model inter-arrivals as bursts of near-simultaneous releases separated by longer gaps, as reflected in the data. The first 8 cases form one such burst at the start of the window; it is already part of the observed burst sizes, not an extra arrival stream on top of them.
 - For sparse processing times, pool only machine pairs performing the same activity. Never pool across different activities.
 - Use a single transport-time distribution per VGR resource (pool identical hardware); flag this for revisit at the modeling stage.
 - Model failures with per-activity rates. Treat 418 and 401 as a single unified retry mechanism that triggers a re-attempt.

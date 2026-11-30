@@ -139,3 +139,21 @@ deviation is kept only if reverting it costs > 2 points. Offline on the 30 froze
 full ctx flow |bias| in/cross/hold-out 16.8/28.4/21.9 -> 10.5/17.9/16.3; semantics
 4.5/13.1/17.7 -> 6.0/14.4/13.3 (overlap fidelity 33 -> 42 % off). Runs in experiment.py as a
 deterministic end-of-run stage (DECISION_GATE=off, DECISION_GATE_KEYS to restrict).
+
+## Step-5 replication, initial-burst gate, block-A context revision (2026-11)
+
+- Step 5 (Qwen3.6 BF16, k=5 per block x context, in-run gate, 10 cut-off runs re-run at pool 4;
+  2 block-C re-runs cut off again and were gated offline): results/gated_v2_final/.
+  Flow |bias| % in/cross/hold-out, gated: full 12.8/20.6/17.2 (frozen v1 16.8/28.4/21.9),
+  semantics 7.1/17.1/12.9 (v1 4.5/13.1/17.7); det-discovery 5.8/17.5/13.1. Tie margins 0/1 vs 2:
+  no material difference (kept 2).
+- Block-A full context caused two systematic overrides: early exits set to 0 ("absence =
+  truncation", 9/10 runs) and an extra initial burst of 8 arrivals on top of burst sizes that
+  already contain it (user_context.md line 24; flow bias ~60 % in 2 runs).
+- Gate: new decision `initial_burst`, checked on the full training block (window-start decision;
+  temporal-split candidates use the default for it). Offline re-gate of the 30 runs
+  (results/gated_v3_offline/): full 7.8/16.3/13.7, semantics unchanged.
+- data/fischertechnik_lab_A/user_context.md revised (truncation only for cases in progress at
+  window end; initial burst is part of the observed burst sizes). Original kept as
+  user_context_orig.md (= commit 3c13aba). Full-context block-A runs from here on use the revision.
+- batch_replicate: RUN_TIMEOUT default 7h, POOL_SIZE default 4.

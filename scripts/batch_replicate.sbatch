@@ -3,7 +3,7 @@
 # to the first isolation/ablation runs: Qwen3.6-27B BF16, T=0.2, compiler mode, in-run compiler
 # v1). Tests run first (abort before using the GPU); vLLM is stopped as soon as the LLM work
 # ends, and the job ends with it. CPU work (extraction, SIMOD, scoring) runs in separate jobs.
-#   sbatch --export=ALL,BATCHES|QUEUE_FILE="r2 r3",POOL_SIZE=6[,LLM_MODEL=Qwen/Qwen3.8-27b,LLM_NAME=qwen3.8-27b][,CONTEXTS=sem] scripts/batch_replicate.sbatch
+#   sbatch --export=ALL,BATCHES="r2 r3"|QUEUE_FILE=<file>,POOL_SIZE=4[,LLM_MODEL=Qwen/Qwen3.8-27b,LLM_NAME=qwen3.8-27b][,CONTEXTS=sem] scripts/batch_replicate.sbatch
 #SBATCH -J g4s-replicate
 #SBATCH -p gpu
 #SBATCH -N 1
@@ -64,7 +64,7 @@ printf 'VLLM_BASE_URL=http://%s:%s/v1\nVLLM_MODEL=%s\nVLLM_MODEL_REPO=%s\nVLLM_J
     "$(hostname)" "$PORT" "$LLM_NAME" "$LLM_MODEL" "$SLURM_JOB_ID" > "$ENDPOINT_FILE"
 log "vLLM ready ($LLM_MODEL)"
 
-export LLM_TEMPERATURE=0.2 CODEGEN_CONCURRENCY_JOIN=end RUN_TIMEOUT=5h WAIT=1
+export LLM_TEMPERATURE=0.2 CODEGEN_CONCURRENCY_JOIN=end RUN_TIMEOUT=${RUN_TIMEOUT:-7h} WAIT=1
 # Rolling pool: every (batch, context, block) run is queued; POOL_SIZE run concurrently and a
 # finished run's slot is refilled immediately (no batch barrier waiting for stragglers).
 # QUEUE_FILE: explicit "<tag> <context file> <block>" lines (e.g. re-runs) instead of BATCHES.
@@ -76,8 +76,8 @@ for batch in ${BATCHES:-r2}; do
         done
     done
 done; fi > logs/replicate-$SLURM_JOB_ID-queue.txt
-log "queued $(wc -l < logs/replicate-$SLURM_JOB_ID-queue.txt) runs, pool size ${POOL_SIZE:-6}"
-xargs -P ${POOL_SIZE:-6} -L 1 bash -c 'TAG=$0 CONTEXT=$1 scripts/run_llm_experiments.sh compiler $2' \
+log "queued $(wc -l < logs/replicate-$SLURM_JOB_ID-queue.txt) runs, pool size ${POOL_SIZE:-4}"
+xargs -P ${POOL_SIZE:-4} -L 1 bash -c 'TAG=$0 CONTEXT=$1 scripts/run_llm_experiments.sh compiler $2' \
     < logs/replicate-$SLURM_JOB_ID-queue.txt
 log "LLM work done; stopping vLLM"
 stop_vllm

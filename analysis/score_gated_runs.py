@@ -42,7 +42,8 @@ def runs():
 
 def _offline(r):
     src = r["dataset"][-1]
-    spec = json.load(open(f"{r['run_dir']}/reports/simulation_spec.json"))
+    ung = f"{r['run_dir']}/reports/simulation_spec_ungated.json"      # pre-gate spec of a gated run
+    spec = json.load(open(ung if os.path.exists(ung) else f"{r['run_dir']}/reports/simulation_spec.json"))
     try:
         g = G.gate(pd.read_csv(r["data_path"]), SCHEMA, spec, m=30)
     except Exception as exc:
@@ -90,7 +91,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rs = runs()
     print(f"{len(rs)} runs", flush=True)
-    todo = [r for r in rs if r["status"] != "success"]
+    regate = os.environ.get("REGATE") == "1"          # gate every run offline with the current gate
+    todo = [r for r in rs if regate or r["status"] != "success"]
     with Pool(min(WORKERS, max(1, len(todo)))) as pool:
         off = dict(zip([r["run_name"] for r in todo], pool.map(_offline, todo)))
     with open(f"{OUT}/gate_offline.jsonl", "w") as f:
@@ -100,7 +102,7 @@ def main():
     for r in rs:
         src, ctx = r["dataset"][-1], "semantics" if "semantics" in str(r["context_file"]) else "full"
         sim = f"{r['run_dir']}/reports/simulation"
-        if r["status"] == "success":
+        if r["status"] == "success" and not regate:
             ung = f"{sim}/simulation_ungated.py"
             paths = {"gated": f"{sim}/simulation.py", "ungated": ung if os.path.exists(ung) else f"{sim}/simulation.py"}
         else:
@@ -110,7 +112,7 @@ def main():
                 continue
             paths = o["paths"]
         info = (json.load(open(f"{r['run_dir']}/experiment_results/decision_gate.json"))
-                if r["status"] == "success" else off[r["run_name"]])
+                if r["status"] == "success" and not regate else off[r["run_name"]])
         cur = set(info.get("reverted") or [])
         for m in MARGINS:                          # gate decisions at other tie margins
             rev = _reverted(info, m)
