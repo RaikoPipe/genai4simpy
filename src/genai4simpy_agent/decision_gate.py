@@ -7,7 +7,8 @@ a model in-sample, where a decision that fits the training window can still gene
 of the training window with each candidate decision set and scores it on the later part; a
 decision that deviates from the evidence default is kept only if it validates.
 
-Used by analysis/decision_gate_offline.py and by the evaluator's validate_spec_decisions tool.
+Used by experiment.py (end-of-run stage, compiler mode) and analysis/decision_gate_offline.py,
+analysis/score_gated_runs.py (offline gating).
 """
 from __future__ import annotations
 
