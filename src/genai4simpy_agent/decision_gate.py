@@ -26,7 +26,10 @@ from src.genai4simpy_agent.spec_drafting import (activities_section, arrivals_se
 from src.genai4simpy_agent.verification import HEADLINE_KPIS, behavioural_check
 
 CUTS = (0.5, 0.6, 0.7)
-DECISION_KEYS = ("concurrent_pairs", "priority_classes", "include_early_exits", "arrival_model", "initial_burst")
+# exit_variants: the variants that keep early exits (per variant, so that removing the evidence
+# exits of only some variants is gated too; replaces the earlier all-or-nothing include_early_exits).
+DECISION_KEYS = ("concurrent_pairs", "priority_classes", "exit_variants", "arrival_model", "initial_burst")
+EXIT_FIELDS = ("early_exit_probability", "early_exit_after_n_steps", "early_exit_after")
 # Decisions about the start of the window cannot be validated on a later part of it (the
 # validation part does not start at the window start): they are gated on the full training block.
 WINDOW_START_KEYS = ("initial_burst",)
@@ -51,12 +54,16 @@ def decisions_from_spec(spec: dict[str, Any]) -> dict[str, Any]:
     qd = (spec.get("control_policies") or {}).get("queue_discipline") or {}
     return {"concurrent_pairs": sorted(map(list, pairs)),
             "priority_classes": sorted(c for c, q in qd.items() if q == "priority"),
-            "include_early_exits": any(v.get("early_exit_probability", 0) > 0 for v in spec.get("variants", [])),
+            "exit_variants": _exit_variants(spec),
             "arrival_model": (spec.get("arrivals") or {}).get("model"),
             "initial_burst": _initial_burst(spec.get("arrivals"))}
 
 
-def default_decisions(inst: pd.DataFrame, T: float) -> dict[str, Any]:
+def _exit_variants(spec: dict[str, Any]) -> list[str]:
+    return sorted(v["name"] for v in spec.get("variants", []) if (v.get("early_exit_probability") or 0) > 0)
+
+
+def default_decisions(inst: pd.DataFrame, T: float, t0: str | None = None) -> dict[str, Any]:
     """Evidence defaults (what draft_* tools choose when the LLM passes nothing)."""
     conc = D.detect_intra_case_concurrency(inst)
     disp = D.test_dispatching_rules(inst).get("by_resource_class", {})
@@ -64,14 +71,21 @@ def default_decisions(inst: pd.DataFrame, T: float) -> dict[str, Any]:
     excl = set(cens["left_censored"]) | set(cens["right_censored"])
     return {"concurrent_pairs": sorted(default_concurrent_pairs(conc, inst["case_id"].nunique())),
             "priority_classes": sorted(c for c, r in disp.items() if r.get("fifo_rejected") and r.get("learned_activity_priority")),
-            "include_early_exits": True,
+            "exit_variants": _exit_variants(topology_sections(inst, T, t0 or "1970-01-01T00:00:00+00:00",
+                                                              None, None, True)[0]),
             "arrival_model": arrivals_section(inst, excl)["model"],
             "initial_burst": None}
 
 
 def spec_from_decisions(inst: pd.DataFrame, T: float, t0: str, dec: dict[str, Any]) -> dict[str, Any]:
+    keep = dec.get("exit_variants")
     spec, _ = topology_sections(inst, T, t0, [list(p) for p in dec["concurrent_pairs"]],
-                                list(dec["priority_classes"]), bool(dec["include_early_exits"]))
+                                list(dec["priority_classes"]),
+                                True if keep is not None else bool(dec.get("include_early_exits", True)))
+    if keep is not None:                   # evidence exits only for the kept variants
+        for v in spec["variants"]:
+            if v["name"] not in set(keep):
+                v.update(early_exit_probability=0.0, early_exit_after_n_steps={}, early_exit_after={})
     excl = set(spec["initial_state"]["excluded_from_estimation"])
     spec["activities"] = activities_section(inst, excl)
     model = dec.get("arrival_model")
@@ -149,8 +163,10 @@ def gate(df: pd.DataFrame, schema: LogSchema | dict, spec: dict[str, Any], margi
     decisions with that one decision reverted. A deviation is kept only if reverting it makes the
     validation loss worse by more than ``margin`` points. Returns the gated decisions + table."""
     inst, meta = build_instances(df, schema)
-    default = default_decisions(inst, float(meta["T"]))
+    default = default_decisions(inst, float(meta["T"]), meta["t0"])
     llm = decisions_from_spec(spec)
+    # exits the LLM adds to variants without evidence exits cannot be redrafted: gate removals only
+    llm["exit_variants"] = sorted(set(llm["exit_variants"]) & set(default["exit_variants"]))
     diff = [k for k in DECISION_KEYS if _norm(llm[k]) != _norm(default[k])]
     split = {**llm, **{k: default[k] for k in WINDOW_START_KEYS}}   # no window-start burst at a cut
     cands = {"spec": split, "default": default}
@@ -165,6 +181,9 @@ def gate(df: pd.DataFrame, schema: LogSchema | dict, spec: dict[str, Any], margi
         res["spec@full"] = r0.pop("spec")
         res.update(r0)
     base = res["spec"]["loss"]
+    if base is None and res["default"]["loss"] is None:      # refits fail for every candidate
+        return {"llm": llm, "default": default, "deviations": diff, "kept": diff, "reverted": [],
+                "gated": llm, "validation": res, "validation_failed": True}
     keep, revert = [], []
     for k in diff:
         b = res["spec@full"]["loss"] if k in WINDOW_START_KEYS else base
@@ -189,11 +208,18 @@ def revert_decisions(spec: dict[str, Any], default_spec: dict[str, Any], gated: 
     import copy
     s = copy.deepcopy(spec)
     dvar = {v["name"]: v for v in default_spec.get("variants", [])}
-    if "include_early_exits" in reverted:
+    if "include_early_exits" in reverted:          # legacy all-or-nothing decision
         for v in s["variants"]:
             d = dvar.get(v["name"], {})
-            for k in ("early_exit_probability", "early_exit_after_n_steps", "early_exit_after"):
+            for k in EXIT_FIELDS:
                 v[k] = copy.deepcopy(d.get(k, 0.0 if k == "early_exit_probability" else {}))
+    if "exit_variants" in reverted:                # restore the evidence exits of removed variants
+        restore = set(gated["exit_variants"])
+        for v in s["variants"]:
+            d = dvar.get(v["name"], {})
+            if v["name"] in restore and not (v.get("early_exit_probability") or 0) > 0:
+                for k in EXIT_FIELDS:
+                    v[k] = copy.deepcopy(d.get(k, 0.0 if k == "early_exit_probability" else {}))
     if "priority_classes" in reverted:
         s["control_policies"] = copy.deepcopy(default_spec["control_policies"])
     if "arrival_model" in reverted:
@@ -206,6 +232,14 @@ def revert_decisions(spec: dict[str, Any], default_spec: dict[str, Any], gated: 
             for i, st in enumerate(v["steps"]):
                 st["concurrent_with_previous"] = i > 0 and (v["steps"][i - 1]["activity"], st["activity"]) in pairs
     return s
+
+
+def normalize_schema(schema: LogSchema) -> LogSchema:
+    """Lifecycle layout with end_col == start_col means 'end = timestamp of the complete event':
+    clear end_col so build_instances takes it from the complete row (otherwise no durations)."""
+    if schema.lifecycle_col and schema.end_col and schema.end_col == schema.start_col:
+        return schema.model_copy(update={"end_col": None})
+    return schema
 
 
 def apply_gate(run_dir: str, data_path: str, concurrency_join: str = "next",
@@ -223,11 +257,12 @@ def apply_gate(run_dir: str, data_path: str, concurrency_join: str = "next",
     if not schema:
         raise ValueError("spec has no log_schema")
     schema = LogSchema(**{k: v for k, v in schema.items() if k in LogSchema.model_fields})
+    schema = normalize_schema(schema)
     df = pd.read_csv(data_path)
     r = gate(df, schema, spec, margin=margin)
     reverted = [k for k in r["reverted"] if k in keys]
     out = {k: r[k] for k in ("deviations", "kept", "default", "llm")}
-    out.update(reverted=reverted, not_gated=[k for k in r["reverted"] if k not in keys],
+    out.update(validation_failed=bool(r.get("validation_failed")), reverted=reverted, not_gated=[k for k in r["reverted"] if k not in keys],
                losses={k: v["loss"] for k, v in r["validation"].items()}, margin=margin)
     if reverted:
         inst, meta = build_instances(df, schema)

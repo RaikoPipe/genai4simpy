@@ -157,3 +157,18 @@ deterministic end-of-run stage (DECISION_GATE=off, DECISION_GATE_KEYS to restric
   window end; initial burst is part of the observed burst sizes). Original kept as
   user_context_orig.md (= commit 3c13aba). Full-context block-A runs from here on use the revision.
 - batch_replicate: RUN_TIMEOUT default 7h, POOL_SIZE default 4.
+
+## Per-variant early-exit gate; revised block-A context check (2026-12)
+
+- Revised block-A context (5 runs, job 517806): no initial burst, no all-variant exit removal, but
+  2/5 runs kept exits only for human-review rejection variants (the revised line's example read
+  as exhaustive) -> in-sample completed-case bias 200-250 %. results/ctxA_rev/.
+- Gate decision `include_early_exits` (all-or-nothing) replaced by `exit_variants` (variants that
+  keep their evidence exits; removals only; legacy key still revertible). Offline re-gate
+  (results/gated_v4_offline/): both runs reverted; 5 block-A runs flow |bias| in/cross/hold
+  20.7/43.6/17.0 -> 10.6/20.8/10.2, completed in-sample 99.2 -> 16.3 (hold-out 52.8 -> 71.3,
+  the general hold-out under-completion). The 30 step-5 runs are unchanged (identical to v3).
+- Bug fix: a spec log_schema with end_col == start_col (lifecycle layout) made every gate refit
+  uncompilable (no durations) -> losses None and, before, blind reverts. normalize_schema clears
+  end_col; if spec and default both fail validation the gate now reverts nothing and sets
+  validation_failed.

@@ -16,7 +16,7 @@ def _spec():
 def test_decisions_from_spec():
     d = G.decisions_from_spec(_spec())
     assert d == {"concurrent_pairs": [["/a", "/b"]], "priority_classes": ["x"],
-                 "include_early_exits": True, "arrival_model": "renewal", "initial_burst": None}
+                 "exit_variants": ["V1"], "arrival_model": "renewal", "initial_burst": None}
 
 
 def test_norm_ignores_order():
@@ -61,3 +61,16 @@ def test_initial_burst_decision_and_revert():
     out = G.revert_decisions(s, {}, {}, ["initial_burst"])
     assert "initial_burst" not in out["arrivals"] and "initial_burst" in s["arrivals"]
     assert "initial_burst" in G.WINDOW_START_KEYS
+
+
+def test_partial_exit_removal_is_a_deviation_and_reverts_per_variant():
+    s = _spec()
+    s["variants"].append({"name": "V2", "probability": 0.0, "early_exit_probability": 0.0,
+                          "steps": [{"activity": "/a"}]})
+    assert G.decisions_from_spec(s)["exit_variants"] == ["V1"]
+    default = {"variants": [{"name": "V1", "early_exit_probability": 0.3, "early_exit_after_n_steps": {"1": 1.0}},
+                            {"name": "V2", "early_exit_probability": 0.6, "early_exit_after_n_steps": {"1": 1.0}}]}
+    out = G.revert_decisions(s, default, {"exit_variants": ["V1", "V2"]}, ["exit_variants"])
+    v1, v2 = out["variants"]
+    assert v1["early_exit_probability"] == 0.2            # kept exits of V1 are the LLM's own
+    assert v2["early_exit_probability"] == 0.6 and v2["early_exit_after_n_steps"] == {"1": 1.0}
