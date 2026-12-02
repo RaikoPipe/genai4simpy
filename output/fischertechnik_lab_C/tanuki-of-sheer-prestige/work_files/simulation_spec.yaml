@@ -1,0 +1,101 @@
+# Simulation Specification — Fischertechnik Lab C
+# Generated: Phase 1 (Column Mapping & Log Schema)
+
+log_schema:
+  layout: "lifecycle"
+
+  # Core columns
+  case_col: "case"
+  activity_col: "concept:name"
+  resource_col: "org:resource"
+  variant_col: "process_model_id"
+
+  # Timestamps
+  start_col: "time:timestamp"
+  end_col: "operation_end_time"
+
+  # Lifecycle mapping
+  lifecycle_col: "lifecycle:transition"
+  instance_col: "identifier:id"
+  enabled_value: "scheduled"
+  start_value: "start"
+  complete_value: "complete"
+
+  # Outcome
+  state_col: "lifecycle:state"
+  success_values:
+    - "success"
+  failure_values:
+    - "failure"
+
+  # Derived time definitions
+  # waiting_time  = time:timestamp(start row) - time:timestamp(scheduled row)
+  # service_time  = operation_end_time - time:timestamp(start row)
+
+simulation_window:
+  t0: "2021-07-01T18:48:23.227456+00:00"
+  t_end: "2021-07-01T20:19:24.734000+00:00"
+  duration_seconds: 5461.506544
+
+dataset:
+  source: "eventlog.parquet"
+  cleaned: "eventlog_cleaned.parquet"
+  rows: 1137
+  activity_instances: 379
+  cases: 37
+  activities: 21
+  resources: 15
+  variants: 9
+  successful_completions: 374
+  failed_completions: 5
+
+activities:
+  - "/vgr/pick_up_and_transport"
+  - "/hbw/unload"
+  - "/hbw/store_empty_bucket"
+  - "/ov/burn"
+  - "/wt/pick_up_and_transport"
+  - "/mm/deburr"
+  - "/sm/transport"
+  - "/hw/human_review"
+  - "/hbw/get_empty_bucket"
+  - "/sm/sort"
+  - "/hbw/load"
+  - "/ov/transport"
+  - "/mm/mill"
+  - "/hbw/get_full_bucket"
+  - "/hbw/store_full_bucket"
+  - "/ov/transport_to_ejection"
+  - "/sm/transport_to_ejection"
+  - "/hbw/unload_from_ejection"
+  - "/hbw/load_to_ejection"
+  - "/ov/transport_from_ejection"
+  - "/sm/transport_from_ejection"
+
+resources:
+  - "hbw_1"
+  - "hbw_2"
+  - "vgr_1"
+  - "vgr_2"
+  - "ov_1"
+  - "ov_2"
+  - "mm_1"
+  - "mm_2"
+  - "sm_1"
+  - "sm_2"
+  - "wt_1"
+  - "wt_2"
+  - "hw_1"
+  - "dm_1"
+  - "dm_2"
+
+variants:
+  - "WF_101"
+  - "WF_102"
+  - "WF_103"
+  - "WF_104"
+  - "WF_105"
+  - "WF_108"
+  - "WF_109"
+  - "WF_1106"
+  - "WF_1107"

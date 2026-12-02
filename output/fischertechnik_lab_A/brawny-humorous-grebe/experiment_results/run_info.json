@@ -1,0 +1,57 @@
+{
+  "run_name": "brawny-humorous-grebe",
+  "dataset": "fischertechnik_lab_A",
+  "data_path": "data/fischertechnik_lab_A/block-A.csv",
+  "status": "interrupted",
+  "error": "SystemExit: signal 15",
+  "traceback": "Traceback (most recent call last):\n  File \"/beegfs2/scratch/rreider/genai4simpy/single_agent_experiment.py\", line 132, in main\n    continuations = asyncio.run(_run(graph, message, log, ws))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/beegfs1/software/python/python-3.11.3/lib/python3.11/asyncio/runners.py\", line 190, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File \"/beegfs1/software/python/python-3.11.3/lib/python3.11/asyncio/runners.py\", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/beegfs1/software/python/python-3.11.3/lib/python3.11/asyncio/base_events.py\", line 640, in run_until_complete\n    self.run_forever()\n  File \"/beegfs1/software/python/python-3.11.3/lib/python3.11/asyncio/base_events.py\", line 607, in run_forever\n    self._run_once()\n  File \"/beegfs1/software/python/python-3.11.3/lib/python3.11/asyncio/base_events.py\", line 1884, in _run_once\n    event_list = self._selector.select(timeout)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/beegfs1/software/python/python-3.11.3/lib/python3.11/selectors.py\", line 468, in select\n    fd_event_list = self._selector.poll(timeout, max_ev)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/beegfs2/scratch/rreider/genai4simpy/single_agent_experiment.py\", line 39, in _term\n    raise SystemExit(f\"signal {signum}\")\nSystemExit: signal 15\n",
+  "started_at": "2026-10-29T04:16:09.488809+00:00",
+  "finished_at": "2026-10-29T16:15:52.954806+00:00",
+  "elapsed_seconds": 43183,
+  "elapsed_str": "11:59:43",
+  "run_dir": "output/fischertechnik_lab_A/brawny-humorous-grebe",
+  "model": "qwen3.8-27b",
+  "model_info": {
+    "name": "qwen3.8-27b",
+    "base_url": "http://gpu01:41437/v1",
+    "checkpoint": "Qwen/Qwen3.8-27b",
+    "server_job": "503382",
+    "generation": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "max_tokens": 49152,
+      "extra_body": {
+        "top_k": 20,
+        "thinking_token_budget": 8192,
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    "architecture": "single-agent",
+    "codegen_mode": "single-agent",
+    "context_clear_trigger_tokens": 40000,
+    "clear_tool_inputs": true,
+    "served": {
+      "id": "qwen3.8-27b",
+      "root": "Qwen/Qwen3.8-27b",
+      "max_model_len": 131072,
+      "owned_by": "vllm",
+      "created": 1793247369
+    }
+  },
+  "telemetry_totals": {
+    "model_calls": 240.0,
+    "model_latency_s": 43131.57,
+    "input_tokens": 4742895.0,
+    "output_tokens": 560716.0,
+    "reasoning_tokens": 469859.0,
+    "tool_calls": 239.0,
+    "tool_latency_s": 18.93
+  },
+  "telemetry_events": {},
+  "context_file": "data/fischertechnik_lab_A/user_context.md",
+  "deliverable_written": true,
+  "sandbox_restarts": 0,
+  "harness_continuations": null
+}

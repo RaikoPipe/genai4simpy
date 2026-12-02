@@ -1,0 +1,52 @@
+{
+  "deviations": [
+    "concurrent_pairs"
+  ],
+  "kept": [],
+  "default": {
+    "concurrent_pairs": [
+      [
+        "/hbw/store_empty_bucket",
+        "/ov/burn"
+      ]
+    ],
+    "priority_classes": [
+      "hbw"
+    ],
+    "include_early_exits": true,
+    "arrival_model": "two_regime_bursts",
+    "initial_burst": null
+  },
+  "llm": {
+    "concurrent_pairs": [
+      [
+        "/hbw/store_empty_bucket",
+        "/ov/burn"
+      ],
+      [
+        "/hbw/store_empty_bucket",
+        "/vgr/pick_up_and_transport"
+      ],
+      [
+        "/vgr/pick_up_and_transport",
+        "/hbw/get_empty_bucket"
+      ]
+    ],
+    "priority_classes": [
+      "hbw"
+    ],
+    "include_early_exits": true,
+    "arrival_model": "two_regime_bursts",
+    "initial_burst": null
+  },
+  "reverted": [
+    "concurrent_pairs"
+  ],
+  "not_gated": [],
+  "losses": {
+    "spec": 37.5,
+    "default": 37.6,
+    "revert:concurrent_pairs": 37.6
+  },
+  "margin": 2.0
+}

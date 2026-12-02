@@ -1,0 +1,899 @@
+{
+ "definition": "service_s = operation_end_time - time:timestamp on the start row of each instance (3-row lifecycle, linked by identifier:id). complete_service_time and planned_operation_time NOT used.",
+ "unit": "seconds",
+ "total_instances": 379,
+ "fit_instances": 372,
+ "excluded_instances": [
+  {
+   "id": "a_27720",
+   "case": "WF_104_17",
+   "activity": "/vgr/pick_up_and_transport",
+   "resource": "vgr_1",
+   "state": "failure",
+   "status_code": 418,
+   "service_s": 20.891,
+   "reason": "failure"
+  },
+  {
+   "id": "a_27814",
+   "case": "WF_101_26",
+   "activity": "/hbw/unload",
+   "resource": "hbw_2",
+   "state": "failure",
+   "status_code": 401,
+   "service_s": 0.0468,
+   "reason": "failure"
+  },
+  {
+   "id": "a_27823",
+   "case": "WF_1106_16",
+   "activity": "/hw/human_review",
+   "resource": "hw_1",
+   "state": "success",
+   "status_code": 200,
+   "service_s": 0.0,
+   "reason": "zero_time_human_review"
+  },
+  {
+   "id": "a_28778",
+   "case": "WF_102_28",
+   "activity": "/hw/human_review",
+   "resource": "hw_1",
+   "state": "success",
+   "status_code": 200,
+   "service_s": 0.0,
+   "reason": "zero_time_human_review"
+  },
+  {
+   "id": "a_28875",
+   "case": "WF_1107_13",
+   "activity": "/vgr/pick_up_and_transport",
+   "resource": "vgr_1",
+   "state": "failure",
+   "status_code": 418,
+   "service_s": 50.094,
+   "reason": "failure"
+  },
+  {
+   "id": "a_29921",
+   "case": "WF_101_28",
+   "activity": "/hbw/unload",
+   "resource": "hbw_2",
+   "state": "failure",
+   "status_code": 401,
+   "service_s": 0.0312,
+   "reason": "failure"
+  },
+  {
+   "id": "a_30545",
+   "case": "WF_103_27",
+   "activity": "/vgr/pick_up_and_transport",
+   "resource": "vgr_1",
+   "state": "failure",
+   "status_code": 418,
+   "service_s": 48.453,
+   "reason": "failure"
+  }
+ ],
+ "samples": {
+  "/dm/cylindrical_drill": {
+   "activity": "/dm/cylindrical_drill",
+   "resource": null,
+   "n": 2,
+   "values_s": [
+    39.078,
+    46.828
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/dm/drill": {
+   "activity": "/dm/drill",
+   "resource": null,
+   "n": 4,
+   "values_s": [
+    15.812,
+    23.844,
+    26.906,
+    41.954
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/dm/lower": {
+   "activity": "/dm/lower",
+   "resource": null,
+   "n": 4,
+   "values_s": [
+    13.828,
+    13.843,
+    13.844,
+    13.844
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/hbw/get_empty_bucket": {
+   "activity": "/hbw/get_empty_bucket",
+   "resource": null,
+   "n": 14,
+   "values_s": [
+    32.953,
+    33.735,
+    34.172,
+    36.093,
+    36.11,
+    36.407,
+    36.625,
+    36.828,
+    39.781,
+    39.891,
+    41.5,
+    42.375,
+    42.75,
+    48.109
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/hbw/store": {
+   "activity": "/hbw/store",
+   "resource": null,
+   "n": 13,
+   "values_s": [
+    30.734,
+    31.531,
+    34.391,
+    34.702,
+    35.125,
+    38.734,
+    39.297,
+    39.328,
+    39.579,
+    39.891,
+    39.922,
+    40.172,
+    40.188
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/hbw/store_empty_bucket": {
+   "activity": "/hbw/store_empty_bucket",
+   "resource": null,
+   "n": 34,
+   "values_s": [
+    31.734,
+    31.735,
+    31.766,
+    31.813,
+    32.172,
+    33.844,
+    33.891,
+    33.937,
+    33.953,
+    33.984,
+    34.172,
+    35.703,
+    35.797,
+    35.813,
+    35.844,
+    35.89,
+    36.078,
+    36.203,
+    36.406,
+    37.703,
+    37.843,
+    37.859,
+    37.907,
+    39.5,
+    39.703,
+    40.094,
+    40.11,
+    40.266,
+    41.531,
+    41.703,
+    41.749,
+    43.797,
+    43.922,
+    44.031
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/hbw/unload": {
+   "activity": "/hbw/unload",
+   "resource": null,
+   "n": 35,
+   "values_s": [
+    31.593,
+    31.985,
+    32.375,
+    32.453,
+    33.047,
+    33.25,
+    33.954,
+    33.985,
+    34.016,
+    34.359,
+    34.578,
+    35.406,
+    35.453,
+    35.609,
+    35.656,
+    35.813,
+    35.984,
+    36.046,
+    36.422,
+    36.625,
+    37.015,
+    38.312,
+    38.843,
+    40.282,
+    41.344,
+    41.532,
+    43.156,
+    44.813,
+    45.016,
+    45.031,
+    45.203,
+    45.328,
+    46.109,
+    46.907,
+    51.2
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/hw/human_review": {
+   "activity": "/hw/human_review",
+   "resource": null,
+   "n": 15,
+   "values_s": [
+    0.328,
+    0.765,
+    0.875,
+    5.706,
+    5.906,
+    13.234,
+    17.515,
+    27.125,
+    34.781,
+    56.766,
+    61.266,
+    63.234,
+    113.86,
+    115.719,
+    185.063
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/mm/deburr|mm_1": {
+   "activity": "/mm/deburr",
+   "resource": "mm_1",
+   "n": 14,
+   "values_s": [
+    13.843,
+    13.859,
+    13.875,
+    13.875,
+    14.016,
+    14.047,
+    14.063,
+    14.266,
+    14.469,
+    14.625,
+    14.844,
+    15.062,
+    15.657,
+    66.562
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/mm/deburr|mm_2": {
+   "activity": "/mm/deburr",
+   "resource": "mm_2",
+   "n": 5,
+   "values_s": [
+    14.093,
+    14.094,
+    14.235,
+    14.25,
+    14.266
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/mm/drill": {
+   "activity": "/mm/drill",
+   "resource": null,
+   "n": 8,
+   "values_s": [
+    5.078,
+    5.282,
+    5.312,
+    14.062,
+    15.437,
+    15.453,
+    16.86,
+    32.203
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/mm/mill|mm_1": {
+   "activity": "/mm/mill",
+   "resource": "mm_1",
+   "n": 7,
+   "values_s": [
+    5.078,
+    5.28,
+    5.281,
+    5.281,
+    5.282,
+    6.109,
+    6.312
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/mm/mill|mm_2": {
+   "activity": "/mm/mill",
+   "resource": "mm_2",
+   "n": 4,
+   "values_s": [
+    14.016,
+    14.297,
+    14.453,
+    14.453
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/mm/transport_from_to|mm_1": {
+   "activity": "/mm/transport_from_to",
+   "resource": "mm_1",
+   "n": 1,
+   "values_s": [
+    12.391
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/mm/transport_from_to|mm_2": {
+   "activity": "/mm/transport_from_to",
+   "resource": "mm_2",
+   "n": 2,
+   "values_s": [
+    12.203,
+    12.453
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/ov/burn|ov_1": {
+   "activity": "/ov/burn",
+   "resource": "ov_1",
+   "n": 14,
+   "values_s": [
+    21.421,
+    21.438,
+    21.547,
+    21.562,
+    21.64,
+    26.438,
+    26.515,
+    26.688,
+    26.688,
+    31.593,
+    31.593,
+    31.61,
+    36.484,
+    36.782
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/ov/burn|ov_2": {
+   "activity": "/ov/burn",
+   "resource": "ov_2",
+   "n": 18,
+   "values_s": [
+    26.437,
+    26.453,
+    26.469,
+    26.672,
+    26.782,
+    31.391,
+    31.421,
+    31.546,
+    31.547,
+    31.547,
+    31.563,
+    36.453,
+    36.453,
+    36.594,
+    36.656,
+    41.453,
+    41.531,
+    41.532
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/ov/temper": {
+   "activity": "/ov/temper",
+   "resource": null,
+   "n": 8,
+   "values_s": [
+    51.437,
+    51.531,
+    51.531,
+    51.547,
+    51.547,
+    51.563,
+    51.578,
+    53.0
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/pm/punch_gill": {
+   "activity": "/pm/punch_gill",
+   "resource": null,
+   "n": 4,
+   "values_s": [
+    23.859,
+    27.235,
+    27.453,
+    27.688
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/pm/punch_recesses": {
+   "activity": "/pm/punch_recesses",
+   "resource": null,
+   "n": 2,
+   "values_s": [
+    23.672,
+    23.829
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/pm/punch_ribbing": {
+   "activity": "/pm/punch_ribbing",
+   "resource": null,
+   "n": 2,
+   "values_s": [
+    23.344,
+    23.797
+   ],
+   "low_confidence_n_lt_5": true
+  },
+  "/sm/sort|sm_1": {
+   "activity": "/sm/sort",
+   "resource": "sm_1",
+   "n": 6,
+   "values_s": [
+    10.781,
+    12.203,
+    12.391,
+    13.0,
+    13.312,
+    13.422
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/sm/sort|sm_2": {
+   "activity": "/sm/sort",
+   "resource": "sm_2",
+   "n": 7,
+   "values_s": [
+    8.578,
+    8.625,
+    8.782,
+    10.156,
+    10.187,
+    10.375,
+    21.266
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/sm/transport|sm_1": {
+   "activity": "/sm/transport",
+   "resource": "sm_1",
+   "n": 9,
+   "values_s": [
+    18.922,
+    18.969,
+    18.984,
+    19.0,
+    19.031,
+    19.063,
+    19.796,
+    20.531,
+    58.328
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/sm/transport|sm_2": {
+   "activity": "/sm/transport",
+   "resource": "sm_2",
+   "n": 10,
+   "values_s": [
+    14.219,
+    14.313,
+    14.5,
+    14.656,
+    14.703,
+    14.781,
+    14.844,
+    14.906,
+    14.969,
+    14.969
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/vgr/pick_up_and_transport|vgr_1": {
+   "activity": "/vgr/pick_up_and_transport",
+   "resource": "vgr_1",
+   "n": 65,
+   "values_s": [
+    10.843,
+    10.969,
+    11.203,
+    12.813,
+    12.844,
+    13.0,
+    13.078,
+    13.187,
+    19.125,
+    19.297,
+    19.328,
+    19.344,
+    19.344,
+    19.437,
+    19.453,
+    19.484,
+    19.531,
+    19.562,
+    20.766,
+    20.813,
+    20.89,
+    20.984,
+    22.969,
+    24.078,
+    25.75,
+    25.766,
+    25.875,
+    26.0,
+    37.61,
+    37.922,
+    40.609,
+    40.672,
+    41.703,
+    41.828,
+    41.874,
+    41.937,
+    42.0,
+    42.484,
+    42.562,
+    42.781,
+    43.156,
+    43.328,
+    43.828,
+    45.594,
+    46.094,
+    46.375,
+    46.953,
+    47.125,
+    47.266,
+    47.39,
+    47.39,
+    48.078,
+    48.375,
+    48.454,
+    48.988,
+    49.516,
+    49.532,
+    49.734,
+    49.922,
+    50.062,
+    51.296,
+    51.421,
+    51.438,
+    51.578,
+    52.203
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/vgr/pick_up_and_transport|vgr_2": {
+   "activity": "/vgr/pick_up_and_transport",
+   "resource": "vgr_2",
+   "n": 36,
+   "values_s": [
+    30.484,
+    31.359,
+    35.359,
+    35.61,
+    35.719,
+    35.828,
+    36.194,
+    36.219,
+    36.281,
+    36.468,
+    36.485,
+    36.937,
+    37.11,
+    37.703,
+    37.75,
+    38.015,
+    38.266,
+    38.875,
+    42.937,
+    43.265,
+    43.265,
+    43.266,
+    43.296,
+    43.36,
+    43.375,
+    43.484,
+    43.578,
+    43.75,
+    43.75,
+    43.86,
+    43.906,
+    43.938,
+    43.969,
+    44.125,
+    44.312,
+    46.375
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/wt/pick_up_and_transport|wt_1": {
+   "activity": "/wt/pick_up_and_transport",
+   "resource": "wt_1",
+   "n": 14,
+   "values_s": [
+    25.812,
+    25.922,
+    25.922,
+    25.938,
+    25.94,
+    26.031,
+    26.031,
+    26.031,
+    26.031,
+    26.031,
+    26.032,
+    26.046,
+    26.062,
+    26.141
+   ],
+   "low_confidence_n_lt_5": false
+  },
+  "/wt/pick_up_and_transport|wt_2": {
+   "activity": "/wt/pick_up_and_transport",
+   "resource": "wt_2",
+   "n": 15,
+   "values_s": [
+    29.094,
+    29.203,
+    29.203,
+    29.203,
+    29.204,
+    29.219,
+    29.312,
+    29.313,
+    29.313,
+    29.421,
+    29.422,
+    29.437,
+    29.437,
+    29.453,
+    29.531
+   ],
+   "low_confidence_n_lt_5": false
+  }
+ },
+ "planned_operation_time_s": {
+  "/dm/cylindrical_drill": 47.0,
+  "/dm/drill": 42.0,
+  "/dm/lower": 14.0,
+  "/hbw/get_empty_bucket": 46.0,
+  "/hbw/store": 46.0,
+  "/hbw/store_empty_bucket": 47.0,
+  "/hbw/unload": 52.0,
+  "/hw/human_review": 102.0,
+  "/mm/deburr": 14.0,
+  "/mm/drill": 22.0,
+  "/mm/mill": 5.0,
+  "/mm/transport_from_to": 12.0,
+  "/ov/burn": 222.0,
+  "/ov/temper": 56.0,
+  "/pm/punch_gill": 35.0,
+  "/pm/punch_recesses": 39.0,
+  "/pm/punch_ribbing": 39.0,
+  "/sm/sort": 11.0,
+  "/sm/transport": 15.0,
+  "/vgr/pick_up_and_transport": 46.0,
+  "/wt/pick_up_and_transport": 27.0
+ },
+ "queueing_delay_validation_only_s": {
+  "/dm/cylindrical_drill": {
+   "n": 2,
+   "mean": 3.59,
+   "median": 3.59,
+   "min": 2.51,
+   "max": 4.67,
+   "p90": 4.45
+  },
+  "/dm/drill": {
+   "n": 4,
+   "mean": 2.49,
+   "median": 2.73,
+   "min": 1.53,
+   "max": 2.96,
+   "p90": 2.95
+  },
+  "/dm/lower": {
+   "n": 4,
+   "mean": 3.22,
+   "median": 3.05,
+   "min": 2.26,
+   "max": 4.53,
+   "p90": 4.14
+  },
+  "/hbw/get_empty_bucket": {
+   "n": 14,
+   "mean": 4.01,
+   "median": 2.67,
+   "min": 1.56,
+   "max": 18.6,
+   "p90": 5.49
+  },
+  "/hbw/store": {
+   "n": 13,
+   "mean": 3.39,
+   "median": 3.34,
+   "min": 2.34,
+   "max": 4.93,
+   "p90": 4.61
+  },
+  "/hbw/store_empty_bucket": {
+   "n": 34,
+   "mean": 3.51,
+   "median": 3.71,
+   "min": 2.23,
+   "max": 5.32,
+   "p90": 4.27
+  },
+  "/hbw/unload": {
+   "n": 37,
+   "mean": 465.15,
+   "median": 454.62,
+   "min": 1.45,
+   "max": 1041.96,
+   "p90": 832.05
+  },
+  "/hw/human_review": {
+   "n": 17,
+   "mean": 3.11,
+   "median": 2.66,
+   "min": 1.46,
+   "max": 5.21,
+   "p90": 4.91
+  },
+  "/mm/deburr": {
+   "n": 19,
+   "mean": 4.72,
+   "median": 4.56,
+   "min": 3.78,
+   "max": 8.35,
+   "p90": 5.44
+  },
+  "/mm/drill": {
+   "n": 8,
+   "mean": 4.72,
+   "median": 4.7,
+   "min": 4.04,
+   "max": 5.51,
+   "p90": 5.31
+  },
+  "/mm/mill": {
+   "n": 11,
+   "mean": 4.54,
+   "median": 4.54,
+   "min": 3.79,
+   "max": 5.32,
+   "p90": 4.88
+  },
+  "/mm/transport_from_to": {
+   "n": 3,
+   "mean": 6.12,
+   "median": 4.65,
+   "min": 4.57,
+   "max": 9.15,
+   "p90": 8.25
+  },
+  "/ov/burn": {
+   "n": 32,
+   "mean": 5.0,
+   "median": 4.82,
+   "min": 3.81,
+   "max": 7.1,
+   "p90": 5.73
+  },
+  "/ov/temper": {
+   "n": 8,
+   "mean": 4.86,
+   "median": 4.76,
+   "min": 3.85,
+   "max": 6.2,
+   "p90": 5.66
+  },
+  "/pm/punch_gill": {
+   "n": 4,
+   "mean": 2.62,
+   "median": 2.27,
+   "min": 1.52,
+   "max": 4.42,
+   "p90": 3.97
+  },
+  "/pm/punch_recesses": {
+   "n": 2,
+   "mean": 5.46,
+   "median": 5.46,
+   "min": 3.54,
+   "max": 7.38,
+   "p90": 7.0
+  },
+  "/pm/punch_ribbing": {
+   "n": 2,
+   "mean": 2.27,
+   "median": 2.27,
+   "min": 2.24,
+   "max": 2.29,
+   "p90": 2.29
+  },
+  "/sm/sort": {
+   "n": 13,
+   "mean": 2.43,
+   "median": 2.23,
+   "min": 1.46,
+   "max": 6.51,
+   "p90": 3.18
+  },
+  "/sm/transport": {
+   "n": 19,
+   "mean": 2.49,
+   "median": 2.4,
+   "min": 1.48,
+   "max": 5.85,
+   "p90": 3.28
+  },
+  "/vgr/pick_up_and_transport": {
+   "n": 104,
+   "mean": 19.39,
+   "median": 4.92,
+   "min": 1.49,
+   "max": 76.71,
+   "p90": 58.43
+  },
+  "/wt/pick_up_and_transport": {
+   "n": 29,
+   "mean": 6.5,
+   "median": 4.59,
+   "min": 3.87,
+   "max": 30.45,
+   "p90": 8.41
+  }
+ },
+ "failure_rates": {
+  "overall": "5/379 = 1.32%",
+  "per_activity": {
+   "/hbw/unload": {
+    "failures": 2,
+    "attempts": 37,
+    "status_codes": {
+     "401": 2
+    },
+    "rate_pct": 5.41
+   },
+   "/vgr/pick_up_and_transport": {
+    "failures": 3,
+    "attempts": 104,
+    "status_codes": {
+     "418": 3
+    },
+    "rate_pct": 2.88
+   }
+  },
+  "all_terminal_no_retry": true
+ }
+}

@@ -1,0 +1,54 @@
+log_schema:
+  layout: "lifecycle"
+
+  # --- Core identifiers ---
+  case_col: "case"
+  activity_col: "concept:name"
+  resource_col: "org:resource"
+  variant_col: "process_model_id"
+
+  # --- Timestamps ---
+  start_col: "time:timestamp"       # Lifecycle transition timestamp
+  end_col: "operation_end_time"     # Service completion timestamp (on 'start' row)
+
+  # --- Lifecycle columns ---
+  lifecycle_col: "lifecycle:transition"
+  instance_col: "identifier:id"
+
+  enabled_value: "scheduled"        # Activity queued at resource
+  start_value: "start"              # Service begins
+  complete_value: "complete"        # Service ended
+
+  # --- Outcome ---
+  state_col: "lifecycle:state"
+  success_values:
+    - "success"
+  failure_values:
+    - "failure"
+
+  # --- Timing notes ---
+  # Service time  = operation_end_time − time:timestamp (on 'start' row)
+  # Queueing time = time:timestamp (on 'start' row) − time:timestamp (on 'scheduled' row)
+  # Complete service time = time:timestamp (on 'complete' row) − time:timestamp (on 'scheduled' row)
+
+  # --- Dataset metadata ---
+  source_file: "work_files/eventlog.parquet"
+  rows: 576
+  columns: 20
+  activity_instances: 192
+  cases: 18
+  activities: 20
+  resources: 15
+  variants: 9
+  success_count: 184
+  failure_count: 8
+
+  # --- Columns excluded from simulation ---
+  excluded_columns:
+    - "case:concept:name"           # Duplicate of case
+    - "SubProcessID"                # Sparse UUID, no simulation use
+    - "current_task"                # Sparse human-readable description
+    - "requested_service_url"       # Redundant with activity+resource
+    - "parameters"                  # Redundant JSON parameters
+    - "human_workstation_green_button_pressed"  # Sparse, not needed
+    - "unsatisfied_condition_description"       # Sparse failure details

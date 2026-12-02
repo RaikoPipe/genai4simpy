@@ -1,0 +1,57 @@
+WINDOW: t0= 2021-07-06 15:08:27.914751+00:00  tend= 2021-07-06 16:01:31.117000+00:00  dur_s= 3183.202249
+N cases: 18  N variants: 9
+Variants: ['WF_101', 'WF_102', 'WF_103', 'WF_104', 'WF_105', 'WF_108', 'WF_109', 'WF_1106', 'WF_1107']
+N start rows: 192
+
+=== RESOURCES ===
+  dm_2     n=  4  acts=['dmcylindrical_drill', 'dmlower']
+  hbw_1    n= 14  acts=['hbwget_empty_bucket', 'hbwstore']
+  hbw_2    n= 32  acts=['hbwstore_empty_bucket', 'hbwunload']
+  hw_1     n= 14  acts=['hwhuman_review']
+  mm_1     n= 14  acts=['mmdeburr', 'mmdrill', 'mmmill']
+  mm_2     n=  7  acts=['mmdeburr', 'mmdrill', 'mmmill', 'mmtransport_from_to']
+  ov_1     n= 13  acts=['ovburn', 'ovtemper']
+  ov_2     n=  5  acts=['ovburn']
+  pm_1     n=  5  acts=['pmpunch_gill', 'pmpunch_recesses', 'pmpunch_ribbing']
+  sm_1     n=  9  acts=['smsort', 'smtransport']
+  sm_2     n=  6  acts=['smsort', 'smtransport']
+  vgr_1    n= 37  acts=['vgrpick_up_and_transport']
+  vgr_2    n= 18  acts=['vgrpick_up_and_transport']
+  wt_1     n=  8  acts=['wtpick_up_and_transport']
+  wt_2     n=  6  acts=['wtpick_up_and_transport']
+
+=== VARIANT MIX (cases) ===
+process_model_id
+WF_101     2
+WF_102     2
+WF_103     2
+WF_104     2
+WF_105     2
+WF_108     2
+WF_109     2
+WF_1106    2
+WF_1107    2
+
+=== ARRIVAL (first start per case) ===
+first starts: ['WF_101_30:4', 'WF_102_31:152', 'WF_103_29:397', 'WF_104_20:643', 'WF_105_21:734', 'WF_1106_21:865', 'WF_1107_16:991', 'WF_108_17:1131', 'WF_109_15:1260', 'WF_103_30:1761', 'WF_105_22:1905', 'WF_1106_22:2109', 'WF_101_31:2241', 'WF_102_32:2387', 'WF_1107_17:2514', 'WF_104_21:3009', 'WF_108_18:3142', 'WF_109_16:3143']
+gaps mean=184.7 median=139.8 min=1.6 max=500.8
+
+=== FLOW TIME per case ===
+  WF_101_30    WF_101  nact=15  flow=  589.9  last_act=hbwstore
+  WF_101_31    WF_101  nact=12  flow=  483.4  last_act=hwhuman_review
+  WF_102_31    WF_102  nact=13  flow=  565.4  last_act=hbwstore
+  WF_102_32    WF_102  nact=10  flow=  577.3  last_act=hwhuman_review
+  WF_103_29    WF_103  nact=15  flow=  651.9  last_act=vgrpick_up_and_transport
+  WF_103_30    WF_103  nact=15  flow=  897.1  last_act=hbwget_empty_bucket
+  WF_104_20    WF_104  nact=16  flow=  697.8  last_act=hbwget_empty_bucket
+  WF_104_21    WF_104  nact= 4  flow=  130.3  last_act=hbwstore_empty_bucket
+  WF_105_21    WF_105  nact=12  flow=  491.2  last_act=vgrpick_up_and_transport
+  WF_105_22    WF_105  nact=10  flow=  687.8  last_act=hwhuman_review
+  WF_108_17    WF_108  nact=13  flow= 1282.4  last_act=hbwget_empty_bucket
+  WF_108_18    WF_108  nact= 1  flow=    0.0  last_act=hbwunload
+  WF_109_15    WF_109  nact=15  flow= 1316.7  last_act=hbwget_empty_bucket
+  WF_109_16    WF_109  nact= 1  flow=   38.4  last_act=hbwunload
+  WF_1106_21   WF_1106  nact=10  flow=  668.7  last_act=vgrpick_up_and_transport
+  WF_1106_22   WF_1106  nact=14  flow=  814.0  last_act=hbwstore
+  WF_1107_16   WF_1107  nact=13  flow= 1503.3  last_act=hbwget_empty_bucket
+  WF_1107_17   WF_1107  nact= 3  flow=  492.9  last_act=hbwstore_empty_bucket

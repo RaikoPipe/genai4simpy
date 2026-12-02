@@ -1,0 +1,272 @@
+{
+  "ok": true,
+  "replications": 30,
+  "T_s": 3183.2,
+  "terminal_activity": "/hbw/store",
+  "verdict": {
+    "status": "FAIL",
+    "rule": "PASS if all |bias| <= 20% on ['completed_cases', 'flow_time_completed_s', 'time_in_system_all_s', 'overlapping_steps_per_case'], FAIL if any > 50%",
+    "bias_pct": {
+      "completed_cases": 382.2,
+      "flow_time_completed_s": 102.9,
+      "time_in_system_all_s": 64.7,
+      "overlapping_steps_per_case": -50.4
+    }
+  },
+  "kpis": {
+    "completed_cases": {
+      "mean": 14.467,
+      "pi_lo": 10.725,
+      "pi_hi": 17.0,
+      "gt": 3,
+      "bias_pct": 382.222,
+      "pi_covered": false
+    },
+    "cases_entered": {
+      "mean": 29.033,
+      "pi_lo": 19.0,
+      "pi_hi": 41.275,
+      "gt": 18,
+      "bias_pct": 61.296,
+      "pi_covered": false
+    },
+    "wip_at_T": {
+      "mean": 14.567,
+      "pi_lo": 2.725,
+      "pi_hi": 29.275,
+      "gt": 15,
+      "bias_pct": -2.889,
+      "pi_covered": true
+    },
+    "flow_time_completed_s": {
+      "mean": 1331.949,
+      "pi_lo": 1092.836,
+      "pi_hi": 1665.229,
+      "gt": 656.437,
+      "bias_pct": 102.906,
+      "pi_covered": false
+    },
+    "time_in_system_all_s": {
+      "mean": 1087.968,
+      "pi_lo": 809.249,
+      "pi_hi": 1323.443,
+      "gt": 660.481,
+      "bias_pct": 64.724,
+      "pi_covered": false
+    },
+    "failure_rate": {
+      "mean": 0.042,
+      "pi_lo": 0.024,
+      "pi_hi": 0.066,
+      "gt": 0.042,
+      "bias_pct": 0.353,
+      "pi_covered": true
+    },
+    "overlapping_steps_per_case": {
+      "mean": 0.826,
+      "pi_lo": 0.305,
+      "pi_hi": 1.356,
+      "gt": 1.667,
+      "bias_pct": -50.423,
+      "pi_covered": false
+    },
+    "idle_s": {
+      "mean": 819.894,
+      "pi_lo": 570.969,
+      "pi_hi": 1152.968,
+      "gt": 261.148,
+      "bias_pct": 213.957,
+      "pi_covered": false
+    },
+    "activity_mape": {
+      "mean": 9.122,
+      "pi_lo": 5.465,
+      "pi_hi": 16.143
+    },
+    "activity_coverage": {
+      "mean": 0.987,
+      "pi_lo": 0.936,
+      "pi_hi": 1.0
+    },
+    "variant_jsd": {
+      "mean": 0.085,
+      "pi_lo": 0.017,
+      "pi_hi": 0.167
+    },
+    "utilization_mae_pp": {
+      "mean": 12.345,
+      "pi_lo": 7.793,
+      "pi_hi": 17.492
+    },
+    "mean_wip": {
+      "mean": 12.175,
+      "pi_lo": 7.301,
+      "pi_hi": 18.955,
+      "gt": 7.09,
+      "bias_pct": 71.711,
+      "pi_covered": false
+    }
+  },
+  "waiting_by_class_s": {
+    "dm": {
+      "observed": 4.1,
+      "sim": 0.2
+    },
+    "hbw": {
+      "observed": 289.0,
+      "sim": 85.5
+    },
+    "hw": {
+      "observed": 3.9,
+      "sim": 0.5
+    },
+    "mm": {
+      "observed": 6.2,
+      "sim": 0.1
+    },
+    "ov": {
+      "observed": 6.2,
+      "sim": 2.3
+    },
+    "pm": {
+      "observed": 3.2,
+      "sim": 0.3
+    },
+    "sm": {
+      "observed": 2.7,
+      "sim": 8.9
+    },
+    "vgr": {
+      "observed": 26.4,
+      "sim": 236.6
+    },
+    "wt": {
+      "observed": 5.5,
+      "sim": 0.4
+    }
+  },
+  "idle_by_class_s": {
+    "dm": {
+      "observed": 4.7,
+      "sim": 0.0
+    },
+    "hbw": {
+      "observed": 23.0,
+      "sim": 35.7
+    },
+    "hw": {
+      "observed": 4.6,
+      "sim": 0.6
+    },
+    "mm": {
+      "observed": 8.5,
+      "sim": 0.2
+    },
+    "ov": {
+      "observed": 9.8,
+      "sim": 2.7
+    },
+    "sm": {
+      "observed": 3.6,
+      "sim": 10.0
+    },
+    "vgr": {
+      "observed": 199.5,
+      "sim": 771.3
+    },
+    "wt": {
+      "observed": 8.5,
+      "sim": 0.4
+    }
+  },
+  "release_spacing_median_s": {
+    "observed": 2.0,
+    "sim": 1.7
+  },
+  "utilization": {
+    "dm_2": {
+      "observed": 0.024,
+      "sim": 0.042
+    },
+    "hbw_1": {
+      "observed": 0.164,
+      "sim": 0.435
+    },
+    "hbw_2": {
+      "observed": 0.391,
+      "sim": 0.694
+    },
+    "hw_1": {
+      "observed": 0.062,
+      "sim": 0.081
+    },
+    "mm_1": {
+      "observed": 0.051,
+      "sim": 0.09
+    },
+    "mm_2": {
+      "observed": 0.029,
+      "sim": 0.049
+    },
+    "ov_1": {
+      "observed": 0.149,
+      "sim": 0.25
+    },
+    "ov_2": {
+      "observed": 0.055,
+      "sim": 0.067
+    },
+    "pm_1": {
+      "observed": 0.041,
+      "sim": 0.075
+    },
+    "sm_1": {
+      "observed": 0.046,
+      "sim": 0.227
+    },
+    "sm_2": {
+      "observed": 0.098,
+      "sim": 0.146
+    },
+    "vgr_1": {
+      "observed": 0.467,
+      "sim": 0.929
+    },
+    "vgr_2": {
+      "observed": 0.23,
+      "sim": 0.462
+    },
+    "wt_1": {
+      "observed": 0.066,
+      "sim": 0.107
+    },
+    "wt_2": {
+      "observed": 0.055,
+      "sim": 0.095
+    }
+  },
+  "distances": {
+    "cycle_time_emd_s": 675.5,
+    "arrival_emd_s": 211.199,
+    "bigram_jsd": 0.104
+  },
+  "findings": [
+    "completed_cases: sim mean 14.5 vs observed 3 (bias +382%), observed value outside the 95% PI [10.7, 17]",
+    "cases_entered: sim mean 29 vs observed 18 (bias +61%), observed value outside the 95% PI [19, 41.3]",
+    "flow_time_completed_s: sim mean 1.33e+03 vs observed 656 (bias +103%), observed value outside the 95% PI [1.09e+03, 1.67e+03]",
+    "time_in_system_all_s: sim mean 1.09e+03 vs observed 660 (bias +65%), observed value outside the 95% PI [809, 1.32e+03]",
+    "overlapping_steps_per_case: sim mean 0.826 vs observed 1.67 (bias -50%), observed value outside the 95% PI [0.305, 1.36]",
+    "idle_s: sim mean 820 vs observed 261 (bias +214%), observed value outside the 95% PI [571, 1.15e+03]",
+    "mean_wip: sim mean 12.2 vs observed 7.09 (bias +72%), observed value outside the 95% PI [7.3, 19]",
+    "activity coverage 0.99: some observed activities are missing in some replications (rare branches)",
+    "variant mix JSD 0.085 > 0.05",
+    "mean waiting at hbw: sim 86 s vs observed 289 s",
+    "mean waiting at mm: sim 0 s vs observed 6 s",
+    "mean waiting at sm: sim 9 s vs observed 3 s",
+    "mean waiting at vgr: sim 237 s vs observed 26 s",
+    "mean waiting at wt: sim 0 s vs observed 5 s",
+    "observed 1.7 overlapping steps per case, sim 0.8: model lacks intra-case parallelism",
+    "idle/wait time per completed case before vgr steps: sim 771 s vs observed 199 s",
+    "largest utilisation deviations (pp): vgr_1 46, hbw_2 30, hbw_1 27"
+  ]
+}

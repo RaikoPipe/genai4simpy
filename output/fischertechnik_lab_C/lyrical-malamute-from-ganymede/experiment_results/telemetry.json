@@ -1,0 +1,70 @@
+{
+  "wall_clock_s": 12636.7,
+  "totals": {
+    "model_calls": 270.0,
+    "model_latency_s": 12582.22,
+    "input_tokens": 5802449.0,
+    "output_tokens": 492256.0,
+    "reasoning_tokens": 121372.0,
+    "tool_calls": 266.0,
+    "tool_latency_s": 21.48,
+    "tool_errors": 11.0
+  },
+  "per_agent": {
+    "single-agent": {
+      "model_calls": 270.0,
+      "model_latency_s": 12582.22,
+      "input_tokens": 5802449.0,
+      "output_tokens": 492256.0,
+      "reasoning_tokens": 121372.0,
+      "tool_calls": 266.0,
+      "tool_latency_s": 21.48,
+      "tool_errors": 11.0
+    }
+  },
+  "peak_input_tokens": {
+    "single-agent": 71199
+  },
+  "event_counts": {
+    "thrash_guard": 2,
+    "output_truncated": 1,
+    "model_retry": 2
+  },
+  "events": [
+    {
+      "ts": "2026-10-23T14:15:08.706152+00:00",
+      "kind": "thrash_guard",
+      "tool": "python",
+      "repeats": 3
+    },
+    {
+      "ts": "2026-10-23T14:47:55.173171+00:00",
+      "kind": "thrash_guard",
+      "tool": "python",
+      "repeats": 3
+    },
+    {
+      "ts": "2026-10-23T15:28:16.773014+00:00",
+      "kind": "output_truncated",
+      "retried": true
+    },
+    {
+      "ts": "2026-10-23T16:41:52.661523+00:00",
+      "kind": "model_retry",
+      "error": "OpenAIInvalidRequestError",
+      "transient": false,
+      "attempt": 1,
+      "budget": 3,
+      "detail": "Error code: 400 - {'error': {'message': \"This model's maximum context length is 131072 tokens. However, you requested 49152 output tokens and your prompt contains at least 81921 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of request"
+    },
+    {
+      "ts": "2026-10-23T16:41:56.708468+00:00",
+      "kind": "model_retry",
+      "error": "OpenAIInvalidRequestError",
+      "transient": false,
+      "attempt": 2,
+      "budget": 3,
+      "detail": "Error code: 400 - {'error': {'message': \"This model's maximum context length is 131072 tokens. However, you requested 49152 output tokens and your prompt contains at least 81921 input tokens, for a total of at least 131073 tokens. Please reduce the length of the input prompt or the number of request"
+    }
+  ]
+}

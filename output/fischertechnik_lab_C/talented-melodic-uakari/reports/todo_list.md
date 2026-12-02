@@ -1,0 +1,11 @@
+# Pipeline TODO
+- [x] Phase 0: Resume check (fresh run, start at Phase 1)
+- [x] Phase 1: Data analysis — column mapping + log schema
+- [x] Phase 2: Topology & control-logic discovery (no deviations vs evidence)
+- [x] Phase 3: Extraction planning (all 4 extraction agents recommended)
+- [x] Phase 4: Parameter extraction
+  - [x] durations-processing-times-agent → spec `activities`
+  - [x] inter-arrival-times-agent → spec `arrivals`
+  - [x] quantities-quality-agent → quantities_quality_report (quantity = machine setting, skipped; quality skipped by design)
+  - [x] distribution-fitting-agent → finalised `activities` + `arrivals` (no changes needed)
+- [ ] Phase 5: SimPy code generation, verification & evaluation

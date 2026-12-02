@@ -1,0 +1,110 @@
+=== COLUMNS ===
+['time:timestamp', 'operation_end_time', 'lifecycle:transition', 'lifecycle:state', 'event_id', 'identifier:id', 'process_model_id', 'case', 'concept:name', 'requested_service_url', 'org:resource', 'planned_operation_time', 'parameters', 'case:concept:name', 'SubProcessID', 'current_task', 'response_status_code', 'complete_service_time', 'human_workstation_green_button_pressed', 'unsatisfied_condition_description', 'ts', 'end', 'dur', 'act', 'variant', 'res']
+
+=== TRANSITIONS ===
+lifecycle:transition
+scheduled    379
+start        379
+complete     379
+
+=== ACTIVITIES ===
+act
+/vgr/pick_up_and_transport    312
+/hbw/unload                   111
+/hbw/store_empty_bucket       102
+/ov/burn                       96
+/wt/pick_up_and_transport      87
+/mm/deburr                     57
+/sm/transport                  57
+/hw/human_review               51
+/hbw/get_empty_bucket          42
+/sm/sort                       39
+/hbw/store                     39
+/mm/mill                       33
+/ov/temper                     24
+/mm/drill                      24
+/dm/lower                      12
+/pm/punch_gill                 12
+/dm/drill                      12
+/mm/transport_from_to           9
+/pm/punch_recesses              6
+/dm/cylindrical_drill           6
+/pm/punch_ribbing               6
+
+=== RESOURCES ===
+res
+hbw_2    213
+vgr_1    204
+vgr_2    108
+hbw_1     81
+ov_1      66
+mm_1      66
+mm_2      57
+ov_2      54
+sm_2      51
+hw_1      51
+wt_2      45
+sm_1      45
+wt_1      42
+dm_2      30
+pm_1      24
+
+=== ACTIVITY -> RESOURCE ===
+  /dm/cylindrical_drill          -> dm_2                 n=6
+  /dm/drill                      -> dm_2                 n=12
+  /dm/lower                      -> dm_2                 n=12
+  /hbw/get_empty_bucket          -> hbw_1                n=42
+  /hbw/store                     -> hbw_1                n=39
+  /hbw/store_empty_bucket        -> hbw_2                n=102
+  /hbw/unload                    -> hbw_2                n=111
+  /hw/human_review               -> hw_1                 n=51
+  /mm/deburr                     -> mm_1                 n=42
+  /mm/deburr                     -> mm_2                 n=15
+  /mm/drill                      -> mm_2                 n=24
+  /mm/mill                       -> mm_1                 n=21
+  /mm/mill                       -> mm_2                 n=12
+  /mm/transport_from_to          -> mm_1                 n=3
+  /mm/transport_from_to          -> mm_2                 n=6
+  /ov/burn                       -> ov_1                 n=42
+  /ov/burn                       -> ov_2                 n=54
+  /ov/temper                     -> ov_1                 n=24
+  /pm/punch_gill                 -> pm_1                 n=12
+  /pm/punch_recesses             -> pm_1                 n=6
+  /pm/punch_ribbing              -> pm_1                 n=6
+  /sm/sort                       -> sm_1                 n=18
+  /sm/sort                       -> sm_2                 n=21
+  /sm/transport                  -> sm_1                 n=27
+  /sm/transport                  -> sm_2                 n=30
+  /vgr/pick_up_and_transport     -> vgr_1                n=204
+  /vgr/pick_up_and_transport     -> vgr_2                n=108
+  /wt/pick_up_and_transport      -> wt_1                 n=42
+  /wt/pick_up_and_transport      -> wt_2                 n=45
+
+=== SERVICE TIME per activity (start only) ===
+  /dm/cylindrical_drill         : n=  2 mean=  42.95 std=   5.48 min=  39.08 max=  46.83
+  /dm/drill                     : n=  4 mean=  27.13 std=  10.93 min=  15.81 max=  41.95
+  /dm/lower                     : n=  4 mean=  13.84 std=   0.01 min=  13.83 max=  13.84
+  /hbw/get_empty_bucket         : n= 14 mean=  38.38 std=   4.23 min=  32.95 max=  48.11
+  /hbw/store                    : n= 13 mean=  37.20 std=   3.44 min=  30.73 max=  40.19
+  /hbw/store_empty_bucket       : n= 34 mean=  37.01 std=   3.70 min=  31.73 max=  44.03
+  /hbw/unload                   : n= 37 mean=  36.18 std=  10.12 min=   0.03 max=  51.20
+  /hw/human_review              : n= 17 mean=  41.30 std=  53.08 min=   0.00 max= 185.06
+  /mm/deburr                    : n= 19 mean=  17.05 std=  12.00 min=  13.84 max=  66.56
+  /mm/drill                     : n=  8 mean=  13.71 std=   9.06 min=   5.08 max=  32.20
+  /mm/mill                      : n= 11 mean=   8.71 std=   4.45 min=   5.08 max=  14.45
+  /mm/transport_from_to         : n=  3 mean=  12.35 std=   0.13 min=  12.20 max=  12.45
+  /ov/burn                      : n= 32 mean=  30.45 std=   6.05 min=  21.42 max=  41.53
+  /ov/temper                    : n=  8 mean=  51.72 std=   0.52 min=  51.44 max=  53.00
+  /pm/punch_gill                : n=  4 mean=  26.56 std=   1.81 min=  23.86 max=  27.69
+  /pm/punch_recesses            : n=  2 mean=  23.75 std=   0.11 min=  23.67 max=  23.83
+  /pm/punch_ribbing             : n=  2 mean=  23.57 std=   0.32 min=  23.34 max=  23.80
+  /sm/sort                      : n= 13 mean=  11.78 std=   3.35 min=   8.58 max=  21.27
+  /sm/transport                 : n= 19 mean=  18.92 std=   9.82 min=  14.22 max=  58.33
+  /vgr/pick_up_and_transport    : n=104 mean=  36.37 std=  12.03 min=  10.84 max=  52.20
+  /wt/pick_up_and_transport     : n= 29 mean=  27.71 std=   1.69 min=  25.81 max=  29.53
+
+=== FAILURES ===
+Total failure rows: 5
+act                         res  
+/hbw/unload                 hbw_2    2
+/vgr/pick_up_and_transport  vgr_1    3

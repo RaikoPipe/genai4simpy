@@ -1,0 +1,452 @@
+WF_101_25 WF_101
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smsort                       sm_1   sm_1_lb_1_pos                    -> sm_1_automatic_pos
+   vgrpick_up_and_transport     vgr_1  sm_1_sink_2_pos                  -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_102_26 WF_102
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmlower                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+
+WF_103_24 WF_103
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_recesses             pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_104_17 WF_104
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmmill                       mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smsort                       sm_2   sm_2_lb_1_pos                    -> sm_2_automatic_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_gill                 pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+
+WF_105_17 WF_105
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smsort                       sm_1   sm_1_lb_1_pos                    -> sm_1_automatic_pos
+   vgrpick_up_and_transport     vgr_1  sm_1_sink_3_pos                  -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_1106_15 WF_1106
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   mmdeburr                     mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmcylindrical_drill          dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+
+WF_1107_12 WF_1107
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_gill                 pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+
+WF_108_14 WF_108
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> mm_2_initial_pos
+   mmdeburr                     mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smsort                       sm_2   None                             -> None
+   vgrpick_up_and_transport     vgr_2  sm_2_sink_3_pos                  -> dm_2_sink_pos
+
+WF_109_12 WF_109
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_ribbing              pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_1106_16 WF_1106
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmtransport_from_to          mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmdrill                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_101_26 WF_101
+   hbwunload                    hbw_2  None                             -> None
+
+WF_102_27 WF_102
+   hbwunload                    hbw_2  None                             -> None
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmlower                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> hw_1_pos
+
+WF_103_25 WF_103
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_recesses             pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+
+WF_104_18 WF_104
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   smsort                       sm_2   sm_2_lb_1_pos                    -> sm_2_automatic_pos
+   vgrpick_up_and_transport     vgr_2  sm_2_sink_2_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_gill                 pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmmill                       mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smsort                       sm_2   sm_2_lb_1_pos                    -> sm_2_automatic_pos
+   vgrpick_up_and_transport     vgr_2  sm_2_sink_2_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+
+WF_105_18 WF_105
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smsort                       sm_1   sm_1_lb_1_pos                    -> sm_1_automatic_pos
+
+WF_102_28 WF_102
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmlower                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_1106_17 WF_1106
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmtransport_from_to          mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmdrill                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+
+WF_1107_13 WF_1107
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+
+WF_108_15 WF_108
+   hbwunload                    hbw_2  None                             -> None
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> mm_2_initial_pos
+   mmdeburr                     mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smsort                       sm_2   sm_2_lb_1_pos                    -> sm_2_automatic_pos
+
+WF_109_13 WF_109
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+
+WF_105_19 WF_105
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smsort                       sm_1   sm_1_lb_1_pos                    -> sm_1_automatic_pos
+   vgrpick_up_and_transport     vgr_1  sm_1_sink_3_pos                  -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_103_26 WF_103
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_1106_18 WF_1106
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmcylindrical_drill          dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+
+WF_1107_14 WF_1107
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   mmtransport_from_to          mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_gill                 pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_101_28 WF_101
+   hbwunload                    hbw_2  None                             -> None
+
+WF_108_16 WF_108
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> mm_2_initial_pos
+   mmdeburr                     mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smsort                       sm_2   sm_2_lb_1_pos                    -> sm_2_automatic_pos
+   vgrpick_up_and_transport     vgr_2  sm_2_sink_3_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_102_29 WF_102
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdrill                      mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+
+WF_101_29 WF_101
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smsort                       sm_1   sm_1_lb_1_pos                    -> sm_1_automatic_pos
+   vgrpick_up_and_transport     vgr_1  sm_1_sink_2_pos                  -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_1106_19 WF_1106
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   mmmill                       mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmdrill                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+
+WF_103_27 WF_103
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+
+WF_104_19 WF_104
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmmill                       mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smsort                       sm_2   sm_2_lb_1_pos                    -> sm_2_automatic_pos
+
+WF_105_20 WF_105
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smsort                       sm_1   sm_1_lb_1_pos                    -> sm_1_automatic_pos
+
+WF_109_14 WF_109
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+   ovburn                       ov_1   None                             -> None
+   ovtemper                     ov_1   None                             -> None
+   wtpick_up_and_transport      wt_1   ov_1_pos                         -> mm_1_initial_pos
+   mmmill                       mm_1   mm_1_initial_pos                 -> mm_1_initial_pos
+   mmdeburr                     mm_1   mm_1_initial_pos                 -> sm_1_lb_1_pos
+   smtransport                  sm_1   sm_1_lb_1_pos                    -> sm_1_corner_pos
+   pmpunch_ribbing              pm_1   sm_1_corner_pos                  -> pm_1_sink_pos
+   vgrpick_up_and_transport     vgr_1  pm_1_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_102_30 WF_102
+   hbwunload                    hbw_2  None                             -> None
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   mmdrill                      mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmlower                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> hw_1_pos
+   hwhuman_review               hw_1   None                             -> None
+   hbwget_empty_bucket          hbw_1  None                             -> None
+   vgrpick_up_and_transport     vgr_1  hw_1_pos                         -> hbw_1_waiting_platform_pos
+   vgrpick_up_and_transport     vgr_1  hbw_1_waiting_platform_pos       -> hbw_1_pos
+   hbwstore                     hbw_1  None                             -> None
+
+WF_1106_20 WF_1106
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> ov_2_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   ovburn                       ov_2   None                             -> None
+   wtpick_up_and_transport      wt_2   ov_2_pos                         -> mm_2_initial_pos
+   mmdeburr                     mm_2   mm_2_initial_pos                 -> sm_2_lb_1_pos
+   smtransport                  sm_2   sm_2_lb_1_pos                    -> sm_2_corner_pos
+   dmdrill                      dm_2   sm_2_corner_pos                  -> dm_2_sink_pos
+
+WF_103_28 WF_103
+   hbwunload                    hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_2  hbw_2_pos                        -> dm_2_sink_pos
+   hbwstore_empty_bucket        hbw_2  None                             -> None
+   vgrpick_up_and_transport     vgr_1  dm_2_sink_pos                    -> ov_1_pos
+
+WF_1107_15 WF_1107
+   hbwunload                    hbw_2  None                             -> None

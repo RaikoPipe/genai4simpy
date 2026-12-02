@@ -1,0 +1,263 @@
+{
+  "ok": true,
+  "replications": 30,
+  "T_s": 5461.5,
+  "terminal_activity": "/hbw/store",
+  "verdict": {
+    "status": "PASS",
+    "rule": "PASS if all |bias| <= 20% on ['completed_cases', 'flow_time_completed_s', 'time_in_system_all_s', 'overlapping_steps_per_case'], FAIL if any > 50%",
+    "bias_pct": {
+      "completed_cases": -0.3,
+      "flow_time_completed_s": -0.8,
+      "time_in_system_all_s": -13.8,
+      "overlapping_steps_per_case": 16.0
+    }
+  },
+  "kpis": {
+    "completed_cases": {
+      "mean": 12.967,
+      "pi_lo": 5.625,
+      "pi_hi": 20.275,
+      "gt": 13,
+      "bias_pct": -0.256,
+      "pi_covered": true
+    },
+    "cases_entered": {
+      "mean": 37.467,
+      "pi_lo": 20.0,
+      "pi_hi": 56.2,
+      "gt": 37,
+      "bias_pct": 1.261,
+      "pi_covered": true
+    },
+    "wip_at_T": {
+      "mean": 24.5,
+      "pi_lo": 11.45,
+      "pi_hi": 38.3,
+      "gt": 24,
+      "bias_pct": 2.083,
+      "pi_covered": true
+    },
+    "flow_time_completed_s": {
+      "mean": 592.895,
+      "pi_lo": 477.753,
+      "pi_hi": 850.979,
+      "gt": 597.549,
+      "bias_pct": -0.779,
+      "pi_covered": true
+    },
+    "time_in_system_all_s": {
+      "mean": 370.992,
+      "pi_lo": 255.091,
+      "pi_hi": 549.967,
+      "gt": 430.603,
+      "bias_pct": -13.844,
+      "pi_covered": true
+    },
+    "failure_rate": {
+      "mean": 0.014,
+      "pi_lo": 0.005,
+      "pi_hi": 0.024,
+      "gt": 0.013,
+      "bias_pct": 4.991,
+      "pi_covered": true
+    },
+    "overlapping_steps_per_case": {
+      "mean": 1.696,
+      "pi_lo": 1.246,
+      "pi_hi": 2.023,
+      "gt": 1.462,
+      "bias_pct": 16.018,
+      "pi_covered": true
+    },
+    "idle_s": {
+      "mean": 127.601,
+      "pi_lo": 29.491,
+      "pi_hi": 356.657,
+      "gt": 169.538,
+      "bias_pct": -24.736,
+      "pi_covered": true
+    },
+    "activity_mape": {
+      "mean": 10.989,
+      "pi_lo": 8.177,
+      "pi_hi": 16.92
+    },
+    "activity_coverage": {
+      "mean": 0.943,
+      "pi_lo": 0.905,
+      "pi_hi": 0.952
+    },
+    "variant_jsd": {
+      "mean": 0.052,
+      "pi_lo": 0.017,
+      "pi_hi": 0.142
+    },
+    "utilization_mae_pp": {
+      "mean": 3.64,
+      "pi_lo": 1.563,
+      "pi_hi": 8.489
+    },
+    "mean_wip": {
+      "mean": 4.1,
+      "pi_lo": 1.419,
+      "pi_hi": 8.993,
+      "gt": 6.068,
+      "bias_pct": -32.445,
+      "pi_covered": true
+    }
+  },
+  "waiting_by_class_s": {
+    "dm": {
+      "observed": 3.0,
+      "sim": 0.0
+    },
+    "hbw": {
+      "observed": 177.9,
+      "sim": 86.6
+    },
+    "hw": {
+      "observed": 3.1,
+      "sim": 4.5
+    },
+    "mm": {
+      "observed": 4.8,
+      "sim": 0.1
+    },
+    "ov": {
+      "observed": 5.0,
+      "sim": 2.0
+    },
+    "pm": {
+      "observed": 3.2,
+      "sim": 0.1
+    },
+    "sm": {
+      "observed": 2.5,
+      "sim": 0.1
+    },
+    "vgr": {
+      "observed": 19.4,
+      "sim": 20.7
+    },
+    "wt": {
+      "observed": 6.5,
+      "sim": 0.2
+    }
+  },
+  "idle_by_class_s": {
+    "dm": {
+      "observed": 0.8,
+      "sim": 0.0
+    },
+    "hbw": {
+      "observed": 16.6,
+      "sim": 25.6
+    },
+    "hw": {
+      "observed": 4.8,
+      "sim": 5.1
+    },
+    "mm": {
+      "observed": 15.3,
+      "sim": 0.1
+    },
+    "ov": {
+      "observed": 8.7,
+      "sim": 3.2
+    },
+    "pm": {
+      "observed": 1.2,
+      "sim": 0.0
+    },
+    "sm": {
+      "observed": 2.9,
+      "sim": 0.1
+    },
+    "vgr": {
+      "observed": 113.8,
+      "sim": 93.8
+    },
+    "wt": {
+      "observed": 7.4,
+      "sim": 0.2
+    }
+  },
+  "release_spacing_median_s": {
+    "observed": 1.6,
+    "sim": 5.2
+  },
+  "utilization": {
+    "dm_2": {
+      "observed": 0.046,
+      "sim": 0.03
+    },
+    "hbw_1": {
+      "observed": 0.187,
+      "sim": 0.185
+    },
+    "hbw_2": {
+      "observed": 0.476,
+      "sim": 0.531
+    },
+    "hw_1": {
+      "observed": 0.129,
+      "sim": 0.116
+    },
+    "mm_1": {
+      "observed": 0.056,
+      "sim": 0.055
+    },
+    "mm_2": {
+      "observed": 0.048,
+      "sim": 0.048
+    },
+    "ov_1": {
+      "observed": 0.146,
+      "sim": 0.165
+    },
+    "ov_2": {
+      "observed": 0.108,
+      "sim": 0.105
+    },
+    "pm_1": {
+      "observed": 0.037,
+      "sim": 0.041
+    },
+    "sm_1": {
+      "observed": 0.053,
+      "sim": 0.044
+    },
+    "sm_2": {
+      "observed": 0.041,
+      "sim": 0.046
+    },
+    "vgr_1": {
+      "observed": 0.429,
+      "sim": 0.449
+    },
+    "vgr_2": {
+      "observed": 0.263,
+      "sim": 0.268
+    },
+    "wt_1": {
+      "observed": 0.067,
+      "sim": 0.074
+    },
+    "wt_2": {
+      "observed": 0.081,
+      "sim": 0.091
+    }
+  },
+  "distances": {
+    "cycle_time_emd_s": 72.945,
+    "arrival_emd_s": 290.61,
+    "bigram_jsd": 0.1
+  },
+  "findings": [
+    "activities never simulated: ['/dm/cylindrical_drill']",
+    "variant mix JSD 0.052 > 0.05",
+    "mean waiting at hbw: sim 87 s vs observed 178 s",
+    "mean waiting at wt: sim 0 s vs observed 7 s"
+  ]
+}

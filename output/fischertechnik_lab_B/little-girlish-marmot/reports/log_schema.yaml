@@ -1,0 +1,97 @@
+# ============================================================================
+# LOG SCHEMA — Simulation Specification (Phase 1)
+# ============================================================================
+# Generated from column_mapping_report.md
+# Dataset: eventlog_cleaned.parquet (1,383 rows, 19 columns, 461 instances)
+# ============================================================================
+
+log_schema:
+  layout: "lifecycle"
+
+  # --- Core identifiers ---
+  case_col: "case"
+  activity_col: "concept:name"
+  resource_col: "org:resource"
+  variant_col: "process_model_id"
+
+  # --- Lifecycle columns ---
+  lifecycle_col: "lifecycle:transition"
+  instance_col: "identifier:id"
+
+  # --- Lifecycle values ---
+  enabled_value: "scheduled"   # queue entry / request
+  start_value: "start"         # service begins
+  complete_value: "complete"   # service ends
+
+  # --- Timestamps ---
+  start_col: "time:timestamp"  # transition timestamp (ISO 8601)
+  end_col: "operation_end_time"  # operation completion timestamp (ISO 8601)
+
+  # --- Outcome ---
+  state_col: "lifecycle:state"
+  success_values:
+    - "success"
+  failure_values:
+    - "failure"
+
+# ============================================================================
+# DURATION COMPUTATION RULES
+# ============================================================================
+duration_rules:
+  actual_service_duration:
+    description: >
+      Computed from 'start' transition rows only:
+      actual_duration = operation_end_time - time:timestamp
+    start_source: "time:timestamp (start row)"
+    end_source: "operation_end_time (start row)"
+
+  complete_service_time:
+    description: >
+      Full response time from scheduled to complete (includes queueing delay).
+      Available as pre-computed column on 'complete' rows.
+    source: "complete_service_time column"
+    format: "MM:SS.ffffff"
+
+  planned_operation_time:
+    description: >
+      Planned/expected duration for each activity.
+      Must be parsed from '0 days HH:MM:SS' format to seconds.
+    source: "planned_operation_time column"
+    format: "0 days HH:MM:SS"
+
+# ============================================================================
+# DATASET METADATA
+# ============================================================================
+dataset:
+  source_file: "eventlog.parquet"
+  cleaned_file: "eventlog_cleaned.parquet"
+  rows: 1383
+  columns: 19
+  instances: 461
+  cases: 38
+  activities: 20
+  resources: 15
+  variants: 9
+  time_span_seconds: 5943.71
+  success_count: 452
+  failure_count: 9
+
+# ============================================================================
+# CLEANING APPLIED
+# ============================================================================
+cleaning:
+  columns_dropped:
+    - "event_id"  # redundant with identifier:id
+  rows_removed: 0
+  duplicates_removed: 0
+
+# ============================================================================
+# ASSUMPTIONS
+# ============================================================================
+assumptions:
+  - "operation_end_time is valid for all lifecycle transitions (0 missing)"
+  - "9 failure entries preserved as real factory behavior"
+  - "complete_service_time only populated on 'complete' rows (expected)"
+  - "time:timestamp and operation_end_time are ISO 8601 UTC strings"
+  - "planned_operation_time must be parsed to seconds before use"
+  - "case:concept:name is identical to case; not used in schema"

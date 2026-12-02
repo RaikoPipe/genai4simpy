@@ -1,0 +1,91 @@
+{
+  "run_name": "delectable-tall-goldfish",
+  "dataset": "fischertechnik_lab_A",
+  "replication_index": 1,
+  "total_replications": 1,
+  "data_path": "data/fischertechnik_lab_A/block-A.csv",
+  "status": "success",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-11-12T08:50:54.950465+00:00",
+  "finished_at": "2026-11-12T10:29:51.880275+00:00",
+  "elapsed_seconds": 5934,
+  "elapsed_str": "1:38:54",
+  "run_dir": "output/fischertechnik_lab_A/delectable-tall-goldfish",
+  "model": "qwen3.6-27b",
+  "model_info": {
+    "name": "qwen3.6-27b",
+    "base_url": "http://gpu01:41437/v1",
+    "checkpoint": "Qwen/Qwen3.6-27b",
+    "codegen_mode": "compiler",
+    "compiler_concurrency_join": "end",
+    "evidence_policy": "binding",
+    "context_clear_trigger_tokens": 40000,
+    "run_python_limit_per_subagent_call": 8,
+    "server_job": "509271",
+    "generation": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "max_tokens": 49152,
+      "extra_body": {
+        "top_k": 20,
+        "thinking_token_budget": 8192,
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    "served": {
+      "id": "qwen3.6-27b",
+      "root": "Qwen/Qwen3.6-27b",
+      "max_model_len": 131072,
+      "owned_by": "vllm",
+      "created": 1794473455
+    }
+  },
+  "telemetry_totals": {
+    "model_calls": 147.0,
+    "model_latency_s": 6439.25,
+    "input_tokens": 3247759.0,
+    "output_tokens": 163300.0,
+    "reasoning_tokens": 76273.0,
+    "tool_calls": 190.0,
+    "tool_latency_s": 6985.16,
+    "tool_errors": 3.0
+  },
+  "telemetry_events": {
+    "thrash_guard": 3
+  },
+  "spec_sections": {
+    "log_schema": true,
+    "window": true,
+    "resources": true,
+    "activities": true,
+    "variants": true,
+    "arrivals": true,
+    "control_policies": true,
+    "initial_state": true,
+    "assumptions": true
+  },
+  "context_file": "data/fischertechnik_lab_A/user_context.md",
+  "evaluation_report_written": true,
+  "resumed": false,
+  "decision_gate": {
+    "deviations": [
+      "concurrent_pairs",
+      "include_early_exits"
+    ],
+    "kept": [],
+    "reverted": [
+      "concurrent_pairs",
+      "include_early_exits"
+    ],
+    "not_gated": [],
+    "losses": {
+      "spec": 45.8,
+      "default": 37.6,
+      "revert:concurrent_pairs": 45.9,
+      "revert:include_early_exits": 34.4
+    }
+  }
+}

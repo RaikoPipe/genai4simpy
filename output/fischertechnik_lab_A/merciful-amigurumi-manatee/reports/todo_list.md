@@ -1,0 +1,14 @@
+# Pipeline Todo List
+- [x] Phase 0: Resume check (Phases 1–4 confirmed complete: all reports + spec sections present, no cross-section warnings, 0 evidence deviations)
+- [x] Phase 1: Data analysis — column mapping report + spec log_schema (576 rows, 192 activity instances, 18 cases, 20 activities, 15 resources, 9 variants, window ~3183 s)
+- [x] Phase 2: Topology & control-logic discovery — topology report + spec resources/variants/control_policies/initial_state (15 machines, 9 variant routings, early exits, hbw priority queue, bursty releases, 8 failures, 3 right-censored cases)
+- [x] Phase 3: Extraction planning — extraction plan report (all 4 agents recommended; small-sample policy: parametric n≥10, empirical 3≤n<10, fixed n<3; deterministic shortcut vs planned_operation_time)
+- [x] Phase 4: Parameter extraction — durations (20 activities, 5 error classes fixed), inter-arrivals (7 bursts, empirical), quantities/quality (3/18 completed, 4.17% failure), distribution fitting (all distributions verified/finalised)
+- [x] Phase 5: SimPy code generation, verification & evaluation — VERDICT: FAIL (blocked on platform limitation)
+      - Contract: PASS 26/26 (all spec parameters match code)
+      - Spec: fully evidence-consistent (0 deviations)
+      - Root cause: ONE-LINE COMPILER DEFECT — do_step template line 2173, non-retry failure branch does `return False` (abort case) instead of `return True` (proceed to next step). All 20 activities are on_failure:"none", so nearly every case aborts mid-routing on its first failure.
+      - Impact: completed_cases 0.57 vs 3 (−81%); time_in_system 221 s vs 660 s (−67%); mean_WIP 2.27 vs 7.09 (−68%); failure_rate 0.12 vs 0.0417 (+187%); MR1/MR3 FAIL (MR3 paradox: disabling failures INCREASES flow 221.9→397.9 s — smoking gun of abort-on-failure).
+      - Fix: change line 2173 `return False` → `return True` in src/genai4simpy_agent/compiler.py (do_step non-retry branch), then recompile + re-verify. Expected to reach PASS.
+      - BLOCKER: no actor in this run has write access to the compiler source or simulation.py. Tested: (1) my own write_file/edit_file → sandboxed stub FS (real compiler/spec not mounted); (2) general-purpose agent → same stub; (3) simulation-evaluator-agent → domain tools only (read_simulation_code read-only, write_evaluation_report hardcoded to reports/, compile_spec_to_simulation reproduces the bug, write_execution_results) — NO general file-write; (4) its coding agent → compile + write_execution_results only. No spec-only change exists (the only continuing value, `retry`, re-executes the failed step, contradicting the data which shows no retry instances).
+      - Decision logged: do NOT hack spec to on_failure:"retry" (contradicts binding evidence); spec stays on_failure:"none"; fix requires a platform maintainer with compiler write access.

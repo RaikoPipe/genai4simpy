@@ -1,0 +1,1726 @@
+{
+  "log_schema": {
+    "case_col": "case",
+    "activity_col": "concept:name",
+    "resource_col": "org:resource",
+    "start_col": "time:timestamp",
+    "end_col": "time:timestamp",
+    "variant_col": "process_model_id",
+    "lifecycle_col": "lifecycle:transition",
+    "instance_col": "identifier:id",
+    "enabled_value": "scheduled",
+    "start_value": "start",
+    "complete_value": "complete",
+    "state_col": "lifecycle:state",
+    "success_values": [
+      "success"
+    ],
+    "failure_values": [
+      "failure"
+    ]
+  },
+  "_provenance": {
+    "log_schema": {
+      "author": "data-analysis-agent",
+      "written_at": "2026-11-12T11:04:32.793660+00:00"
+    },
+    "window": {
+      "author": "topology-analysis-agent (draft_topology_spec)",
+      "written_at": "2026-11-12T11:06:36.862378+00:00"
+    },
+    "resources": {
+      "author": "topology-analysis-agent (draft_topology_spec)",
+      "written_at": "2026-11-12T11:06:36.885541+00:00"
+    },
+    "variants": {
+      "author": "topology-analysis-agent (draft_topology_spec)",
+      "written_at": "2026-11-12T11:06:36.945084+00:00"
+    },
+    "control_policies": {
+      "author": "topology-analysis-agent (draft_topology_spec)",
+      "written_at": "2026-11-12T11:06:36.967825+00:00"
+    },
+    "initial_state": {
+      "author": "topology-analysis-agent (draft_topology_spec)",
+      "written_at": "2026-11-12T11:06:36.996260+00:00"
+    },
+    "assumptions": {
+      "author": "topology-analysis-agent",
+      "written_at": "2026-11-12T11:08:45.500516+00:00"
+    },
+    "arrivals": {
+      "author": "distribution-fitting-agent",
+      "written_at": "2026-11-12T11:41:45.147330+00:00"
+    },
+    "activities": {
+      "author": "distribution-fitting-agent",
+      "written_at": "2026-11-12T11:49:09.714605+00:00"
+    }
+  },
+  "window": {
+    "t0": "2021-07-06T15:08:27.914751+00:00",
+    "horizon_s": 3183.202249,
+    "terminal_activity": "/hbw/store",
+    "first_activity": "/hbw/unload"
+  },
+  "resources": [
+    {
+      "name": "dm_2",
+      "resource_class": "dm",
+      "capacity": 1
+    },
+    {
+      "name": "hbw_1",
+      "resource_class": "hbw",
+      "capacity": 1
+    },
+    {
+      "name": "hbw_2",
+      "resource_class": "hbw",
+      "capacity": 1
+    },
+    {
+      "name": "hw_1",
+      "resource_class": "hw",
+      "capacity": 1
+    },
+    {
+      "name": "mm_1",
+      "resource_class": "mm",
+      "capacity": 1
+    },
+    {
+      "name": "mm_2",
+      "resource_class": "mm",
+      "capacity": 1
+    },
+    {
+      "name": "ov_1",
+      "resource_class": "ov",
+      "capacity": 1
+    },
+    {
+      "name": "ov_2",
+      "resource_class": "ov",
+      "capacity": 1
+    },
+    {
+      "name": "pm_1",
+      "resource_class": "pm",
+      "capacity": 1
+    },
+    {
+      "name": "sm_1",
+      "resource_class": "sm",
+      "capacity": 1
+    },
+    {
+      "name": "sm_2",
+      "resource_class": "sm",
+      "capacity": 1
+    },
+    {
+      "name": "vgr_1",
+      "resource_class": "vgr",
+      "capacity": 1
+    },
+    {
+      "name": "vgr_2",
+      "resource_class": "vgr",
+      "capacity": 1
+    },
+    {
+      "name": "wt_1",
+      "resource_class": "wt",
+      "capacity": 1
+    },
+    {
+      "name": "wt_2",
+      "resource_class": "wt",
+      "capacity": 1
+    }
+  ],
+  "variants": [
+    {
+      "name": "WF_101",
+      "probability": 0.1333,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/temper",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/mill",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/deburr",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/sort",
+          "probability": 1.0,
+          "resources": {
+            "sm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 0.5,
+      "early_exit_after_n_steps": {
+        "12": 1.0
+      },
+      "early_exit_after": {
+        "/hw/human_review": 1.0
+      }
+    },
+    {
+      "name": "WF_102",
+      "probability": 0.1333,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/drill",
+          "probability": 1.0,
+          "resources": {
+            "mm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/transport",
+          "probability": 1.0,
+          "resources": {
+            "sm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/dm/lower",
+          "probability": 1.0,
+          "resources": {
+            "dm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 0.5,
+      "early_exit_after_n_steps": {
+        "10": 1.0
+      },
+      "early_exit_after": {
+        "/hw/human_review": 1.0
+      }
+    },
+    {
+      "name": "WF_103",
+      "probability": 0.1333,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/temper",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/mill",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/deburr",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/transport",
+          "probability": 1.0,
+          "resources": {
+            "sm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/pm/punch_recesses",
+          "probability": 1.0,
+          "resources": {
+            "pm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 1.0,
+      "early_exit_after_n_steps": {
+        "13": 0.5,
+        "14": 0.5
+      },
+      "early_exit_after": {
+        "/vgr/pick_up_and_transport": 0.5,
+        "/hbw/get_empty_bucket": 0.5
+      }
+    },
+    {
+      "name": "WF_104",
+      "probability": 0.0667,
+      "steps": [
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/mill",
+          "probability": 1.0,
+          "resources": {
+            "mm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/sort",
+          "probability": 1.0,
+          "resources": {
+            "sm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/deburr",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/transport",
+          "probability": 1.0,
+          "resources": {
+            "sm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/pm/punch_gill",
+          "probability": 1.0,
+          "resources": {
+            "pm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 1.0,
+      "early_exit_after_n_steps": {
+        "15": 1.0
+      },
+      "early_exit_after": {
+        "/vgr/pick_up_and_transport": 1.0
+      }
+    },
+    {
+      "name": "WF_105",
+      "probability": 0.1333,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/deburr",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/sort",
+          "probability": 1.0,
+          "resources": {
+            "sm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 1.0,
+      "early_exit_after_n_steps": {
+        "9": 0.5,
+        "12": 0.5
+      },
+      "early_exit_after": {
+        "/vgr/pick_up_and_transport": 0.5,
+        "/hw/human_review": 0.5
+      }
+    },
+    {
+      "name": "WF_108",
+      "probability": 0.0667,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/drill",
+          "probability": 1.0,
+          "resources": {
+            "mm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/deburr",
+          "probability": 1.0,
+          "resources": {
+            "mm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/sort",
+          "probability": 1.0,
+          "resources": {
+            "sm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 1.0,
+      "early_exit_after_n_steps": {
+        "13": 1.0
+      },
+      "early_exit_after": {
+        "/hbw/get_empty_bucket": 1.0
+      }
+    },
+    {
+      "name": "WF_109",
+      "probability": 0.0667,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/temper",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/mill",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/deburr",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/transport",
+          "probability": 1.0,
+          "resources": {
+            "sm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/pm/punch_ribbing",
+          "probability": 1.0,
+          "resources": {
+            "pm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 1.0,
+      "early_exit_after_n_steps": {
+        "14": 1.0
+      },
+      "early_exit_after": {
+        "/hbw/get_empty_bucket": 1.0
+      }
+    },
+    {
+      "name": "WF_1106",
+      "probability": 0.1333,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/transport_from_to",
+          "probability": 1.0,
+          "resources": {
+            "mm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/transport",
+          "probability": 1.0,
+          "resources": {
+            "sm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/dm/cylindrical_drill",
+          "probability": 1.0,
+          "resources": {
+            "dm_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 0.5,
+      "early_exit_after_n_steps": {
+        "9": 1.0
+      },
+      "early_exit_after": {
+        "/vgr/pick_up_and_transport": 1.0
+      }
+    },
+    {
+      "name": "WF_1107",
+      "probability": 0.1333,
+      "steps": [
+        {
+          "activity": "/hbw/unload",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/store_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_2": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/ov/burn",
+          "probability": 1.0,
+          "resources": {
+            "ov_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/wt/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "wt_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/mm/drill",
+          "probability": 1.0,
+          "resources": {
+            "mm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/sm/transport",
+          "probability": 1.0,
+          "resources": {
+            "sm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/pm/punch_ribbing",
+          "probability": 1.0,
+          "resources": {
+            "pm_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hw/human_review",
+          "probability": 1.0,
+          "resources": {
+            "hw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/vgr/pick_up_and_transport",
+          "probability": 1.0,
+          "resources": {
+            "vgr_1": 1.0
+          },
+          "concurrent_with_previous": false
+        },
+        {
+          "activity": "/hbw/get_empty_bucket",
+          "probability": 1.0,
+          "resources": {
+            "hbw_1": 1.0
+          },
+          "concurrent_with_previous": false
+        }
+      ],
+      "early_exit_probability": 1.0,
+      "early_exit_after_n_steps": {
+        "3": 0.5,
+        "13": 0.5
+      },
+      "early_exit_after": {
+        "/hbw/get_empty_bucket": 0.5,
+        "/hbw/store_empty_bucket": 0.5
+      }
+    }
+  ],
+  "control_policies": {
+    "queue_discipline": {
+      "hbw": "priority",
+      "vgr": "fifo"
+    },
+    "priority_order": {
+      "hbw": [
+        "/hbw/store",
+        "/hbw/store_empty_bucket",
+        "/hbw/get_empty_bucket",
+        "/hbw/unload"
+      ]
+    },
+    "release_rule": "open (bursty releases)",
+    "intra_case_concurrency": "none",
+    "evidence": {
+      "hbw_fifo_agreement": 0.559,
+      "vgr_fifo_agreement": 1.0,
+      "hbw_best_rule": "activity_priority",
+      "vgr_best_rule": "FIFO",
+      "overlapping_steps_per_completed_case": null
+    }
+  },
+  "initial_state": {
+    "wip_at_start": 0,
+    "cases_in_progress": [],
+    "excluded_from_estimation": [
+      "WF_104_21",
+      "WF_108_18",
+      "WF_109_16"
+    ]
+  },
+  "assumptions": [
+    "Only 3/18 cases are complete (WF_101, WF_102, WF_1106); routing for 6 variants is based on incomplete interior cases and is low confidence.",
+    "Early exit probabilities are estimated from 1-2 cases per variant and are very noisy; treat as indicative rather than precise.",
+    "WF_104 routing is based on a single incomplete case (WF_104_20) missing its first activity (/hbw/unload); the true first step is unknown.",
+    "Queue discipline tested only for hbw (34 decisions) and vgr (10 decisions); other resource classes (dm, hw, mm, ov, pm, sm, wt) default to FIFO due to insufficient contention points.",
+    "100% of waiting time is extraneous (resource idle while case waits); system has very low utilization with no resource contention observed.",
+    "Release pattern is bursty: 6 bursts of mean size 2.8 cases, with gap IAT mean 453s and burst IAT mean 1.6s. Not completion-triggered.",
+    "No intra-case concurrency detected; all variants modelled as strictly sequential step chains.",
+    "Resources with suffix _1 operate on shop floor 1; suffix _2 on shop floor 2. Variants tend to use one shop floor for processing steps.",
+    "8/192 activity instances (4.2%) ended with failure state; failures are not modelled as rework loops in the topology.",
+    "The variant mix (9 variants, near-uniform) is based on 15 non-censored cases; true population mix may differ significantly."
+  ],
+  "arrivals": {
+    "model": "two_regime_bursts",
+    "burst_size": {
+      "family": "categorical",
+      "params": {},
+      "values": [
+        1.0,
+        2.0,
+        8.0
+      ],
+      "probs": [
+        0.5,
+        0.3333,
+        0.1667
+      ],
+      "mean": 2.5,
+      "n": 6,
+      "source": "extract_inter_arrival_times"
+    },
+    "intra_burst_iat": {
+      "family": "triang",
+      "params": {
+        "c": 0.209064,
+        "loc": 0.509594,
+        "scale": 1.849395
+      },
+      "mean": 1.1058,
+      "n": 9,
+      "source": "extract_inter_arrival_times"
+    },
+    "inter_burst_gap": {
+      "family": "triang",
+      "params": {
+        "c": 0.317696,
+        "loc": 93.406176,
+        "scale": 706.550449
+      },
+      "mean": 396.7688,
+      "n": 5,
+      "source": "extract_inter_arrival_times"
+    }
+  },
+  "activities": [
+    {
+      "name": "/dm/cylindrical_drill",
+      "eligible_resources": [
+        "dm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.5,
+          "loc": 23.71,
+          "scale": 3.358
+        },
+        "mean": 25.389,
+        "n": 2,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/dm/lower",
+      "eligible_resources": [
+        "dm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.5,
+          "loc": 15.163,
+          "scale": 0.156
+        },
+        "mean": 15.241,
+        "n": 2,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/hbw/get_empty_bucket",
+      "eligible_resources": [
+        "hbw_1"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.3156,
+          "loc": 32.038,
+          "scale": 17.968
+        },
+        "mean": 39.918,
+        "n": 11,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/hbw/store",
+      "eligible_resources": [
+        "hbw_1"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.4098,
+          "loc": 35.444,
+          "scale": 6.9009
+        },
+        "mean": 38.687,
+        "n": 3,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/hbw/store_empty_bucket",
+      "eligible_resources": [
+        "hbw_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.2451,
+          "loc": 34.178,
+          "scale": 30.984
+        },
+        "mean": 47.037,
+        "n": 15,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.1333,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/hbw/unload",
+      "eligible_resources": [
+        "hbw_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.7435,
+          "loc": 0.0157,
+          "scale": 53.5353
+        },
+        "mean": 31.129,
+        "n": 17,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0588,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/hw/human_review",
+      "eligible_resources": [
+        "hw_1"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.0547,
+          "loc": 1.288,
+          "scale": 61.796
+        },
+        "mean": 23.014,
+        "n": 14,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/mm/deburr",
+      "eligible_resources": [
+        "mm_1",
+        "mm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.1197,
+          "loc": 14.897,
+          "scale": 6.0
+        },
+        "mean": 17.136,
+        "n": 9,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/mm/drill",
+      "eligible_resources": [
+        "mm_1",
+        "mm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.7115,
+          "loc": 6.147,
+          "scale": 15.91
+        },
+        "mean": 15.224,
+        "n": 4,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/mm/mill",
+      "eligible_resources": [
+        "mm_1",
+        "mm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.107,
+          "loc": 6.241,
+          "scale": 9.358
+        },
+        "mean": 9.694,
+        "n": 6,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/mm/transport_from_to",
+      "eligible_resources": [
+        "mm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.5,
+          "loc": 13.475,
+          "scale": 0.422
+        },
+        "mean": 13.686,
+        "n": 2,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/ov/burn",
+      "eligible_resources": [
+        "ov_1",
+        "ov_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.516,
+          "loc": 21.438,
+          "scale": 21.631
+        },
+        "mean": 32.369,
+        "n": 13,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/ov/temper",
+      "eligible_resources": [
+        "ov_1"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.1189,
+          "loc": 52.569,
+          "scale": 2.624
+        },
+        "mean": 53.548,
+        "n": 5,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/pm/punch_gill",
+      "eligible_resources": [
+        "pm_1"
+      ],
+      "duration": {
+        "family": "constant",
+        "params": {
+          "value": 28.271
+        },
+        "mean": 28.271,
+        "n": 1,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/pm/punch_recesses",
+      "eligible_resources": [
+        "pm_1"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.5,
+          "loc": 24.241,
+          "scale": 18.812
+        },
+        "mean": 33.647,
+        "n": 2,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/pm/punch_ribbing",
+      "eligible_resources": [
+        "pm_1"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.5,
+          "loc": 32.725,
+          "scale": 8.188
+        },
+        "mean": 36.819,
+        "n": 2,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/sm/sort",
+      "eligible_resources": [
+        "sm_1",
+        "sm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.0221,
+          "loc": 9.678,
+          "scale": 237.293
+        },
+        "mean": 90.521,
+        "n": 6,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/sm/transport",
+      "eligible_resources": [
+        "sm_1",
+        "sm_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.5565,
+          "loc": 15.694,
+          "scale": 9.531
+        },
+        "mean": 20.639,
+        "n": 9,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/vgr/pick_up_and_transport",
+      "eligible_resources": [
+        "vgr_1",
+        "vgr_2"
+      ],
+      "duration": {
+        "family": "gamma",
+        "params": {
+          "a": 12.0218,
+          "loc": 0.0,
+          "scale": 3.6149
+        },
+        "mean": 43.4581,
+        "n": 55,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0909,
+      "on_failure": "retry"
+    },
+    {
+      "name": "/wt/pick_up_and_transport",
+      "eligible_resources": [
+        "wt_1",
+        "wt_2"
+      ],
+      "duration": {
+        "family": "triang",
+        "params": {
+          "c": 0.4668,
+          "loc": 26.001,
+          "scale": 9.6
+        },
+        "mean": 30.695,
+        "n": 14,
+        "source": "fit_activity_durations"
+      },
+      "failure_probability": 0.0,
+      "on_failure": "retry"
+    }
+  ]
+}

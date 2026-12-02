@@ -1,0 +1,137 @@
+# Simulation Spec — Fischertechnik Lab B
+# Generated: Phase 1 (Data Analysis)
+
+log_schema:
+  layout: "lifecycle"
+  description: >
+    Each activity instance spans 3 rows linked by identifier:id.
+    Transitions: scheduled (queue entry) → start (service begins) → complete (service ends).
+
+  columns:
+    case:
+      name: "case"
+      type: "str"
+      role: "case_id"
+      description: "Workpiece / case identifier (e.g. WF_101_13)"
+
+    activity:
+      name: "concept:name"
+      type: "str"
+      role: "activity_name"
+      description: "Activity name (e.g. /vgr/pick_up_and_transport)"
+
+    resource:
+      name: "org:resource"
+      type: "str"
+      role: "resource_name"
+      description: "Resource executing the activity (e.g. vgr_1)"
+
+    variant:
+      name: "process_model_id"
+      type: "str"
+      role: "product_variant"
+      description: "Product variant / workflow ID (e.g. WF_101)"
+
+    instance:
+      name: "identifier:id"
+      type: "str"
+      role: "instance_link"
+      description: "Links the 3 lifecycle rows of one activity instance"
+
+    lifecycle:
+      name: "lifecycle:transition"
+      type: "str"
+      role: "lifecycle_column"
+      values:
+        enabled: "scheduled"
+        start: "start"
+        complete: "complete"
+
+    state:
+      name: "lifecycle:state"
+      type: "str"
+      role: "outcome"
+      success_values: ["success"]
+      failure_values: ["failure"]
+      description: "assigned on scheduled, inProgress on start, success/failure on complete"
+
+    event_time:
+      name: "time:timestamp"
+      type: "datetime"
+      role: "event_timestamp"
+      description: "ISO-8601 timestamp of each lifecycle event; parsed to seconds from t0"
+
+    end_time:
+      name: "operation_end_time"
+      type: "datetime"
+      role: "service_end_time"
+      description: "Operation end timestamp; parsed to seconds from t0"
+
+    planned_duration:
+      name: "planned_operation_time"
+      type: "str"
+      role: "planned_service_time"
+      description: "Planned duration in format '0 days HH:MM:SS'; parsed to seconds"
+
+    complete_service_time:
+      name: "complete_service_time"
+      type: "str"
+      role: "full_response_time"
+      description: "Full response time (scheduled→complete); present only on complete rows"
+
+  derived_columns:
+    actual_duration:
+      description: "Service time only (excludes queueing)"
+      computation: "operation_end_time − time:timestamp (from the 'start' row)"
+      unit: "seconds"
+
+    waiting_time:
+      description: "Queue time before service begins"
+      computation: "time:timestamp (start row) − time:timestamp (scheduled row)"
+      unit: "seconds"
+
+    response_time:
+      description: "Full response time including queueing"
+      computation: "time:timestamp (complete row) − time:timestamp (scheduled row)"
+      unit: "seconds"
+      note: "Also available as complete_service_time column on complete rows"
+
+  cleaning_actions:
+    - action: "drop_columns"
+      columns:
+        - "event_id"
+        - "requested_service_url"
+        - "parameters"
+        - "SubProcessID"
+        - "current_task"
+        - "response_status_code"
+        - "human_workstation_green_button_pressed"
+        - "unsatisfied_condition_description"
+        - "case:concept:name"
+      reason: "Non-simulation-relevant metadata"
+
+    - action: "parse_timestamps"
+      columns:
+        - "time:timestamp"
+        - "operation_end_time"
+      target: "seconds from t0 (2021-06-30T15:24:34.013477+00:00)"
+
+    - action: "parse_duration"
+      column: "planned_operation_time"
+      format: "0 days HH:MM:SS"
+      target: "seconds"
+
+    - action: "retain_failures"
+      count: 9
+      reason: "Reflects real factory behavior"
+
+  dataset_stats:
+    rows: 1383
+    activity_instances: 461
+    cases: 38
+    activities: 20
+    resources: 15
+    variants: 9
+    simulation_horizon_seconds: 5943.71
+    success_count: 452
+    failure_count: 9

@@ -1,0 +1,47 @@
+log_schema:
+  layout: "lifecycle"
+  case_col: "case"
+  activity_col: "concept:name"
+  resource_col: "org:resource"
+  start_col: "time:timestamp"
+  end_col: "operation_end_time"
+  variant_col: "process_model_id"
+  lifecycle_col: "lifecycle:transition"
+  instance_col: "event_id"
+  enabled_value: "scheduled"
+  start_value: "start"
+  complete_value: "complete"
+  state_col: "lifecycle:state"
+  success_values:
+    - "success"
+  failure_values:
+    - "failure"
+  duration_computation:
+    method: "start_transition_only"
+    description: "actual_duration = operation_end_time − time:timestamp where lifecycle:transition == 'start'"
+    note: "complete_service_time records full response time (scheduled to complete, including queueing delay) and is NOT used as primary duration."
+  target_duration_col: "planned_operation_time"
+  dataset_summary:
+    rows: 1137
+    columns: 20
+    activity_instances: 379
+    cases: 37
+    activities: 21
+    resources: 15
+    variants: 9
+    success_count: 374
+    failure_count: 5
+    time_span:
+      start: "2021-07-01T18:48:23.227456+00:00"
+      duration_seconds: 5461.506544
+  excluded_columns:
+    - "identifier:id"
+    - "requested_service_url"
+    - "parameters"
+    - "case:concept:name"
+    - "SubProcessID"
+    - "current_task"
+    - "response_status_code"
+    - "complete_service_time"
+    - "human_workstation_green_button_pressed"
+    - "unsatisfied_condition_description"

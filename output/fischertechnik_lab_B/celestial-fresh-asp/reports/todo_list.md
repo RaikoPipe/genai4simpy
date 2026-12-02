@@ -1,0 +1,17 @@
+# Pipeline Todo List
+- [x] Phase 0: Resume check (fresh run — start at Phase 1)
+- [x] Phase 1: Data analysis — column mapping & log schema
+- [x] Phase 2: Topology & control-logic discovery
+- [x] Phase 3: Extraction planning
+- [x] Phase 4: Parameter extraction
+  - [x] durations-processing-times-agent (report + spec `activities` present)
+  - [x] inter-arrival-times-agent (report + spec `arrivals` present)
+  - [x] quantities-quality-agent (report present)
+  - [x] distribution-fitting-agent (report present; spec `activities` + `arrivals` finalised)
+  - [x] Spec-vs-evidence check: WF_102/WF_104 early-exit probabilities corrected (0.6), zero deviations
+- [x] Phase 5: SimPy code generation, verification & evaluation
+  - [x] Contract checks: PASS (26/26)
+  - [x] Behavioural KPIs: PASS (all 4 primary KPIs |bias| ≤ 20%, within 95% PIs)
+  - [x] Metamorphic MR3: FAIL — compiler drops per-activity retry_delay and re-picks resource on retry (contradicts spec assumptions[4]); minimal patch documented in evaluation_report.md
+  - [x] Fix attempt: blocked — no write path to compiler.py/simulation.py in the project layer, no execute tool; two-layer filesystem mismatch confirmed
+  - [x] Final verdict: FAIL (single-cause, documented, ready-to-apply patch)

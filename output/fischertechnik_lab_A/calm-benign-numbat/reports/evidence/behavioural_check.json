@@ -1,0 +1,262 @@
+{
+  "ok": true,
+  "replications": 30,
+  "T_s": 3183.2,
+  "terminal_activity": "/hbw/store",
+  "verdict": {
+    "status": "FAIL",
+    "rule": "PASS if all |bias| <= 20% on ['completed_cases', 'flow_time_completed_s', 'time_in_system_all_s', 'overlapping_steps_per_case'], FAIL if any > 50%",
+    "bias_pct": {
+      "completed_cases": -5.6,
+      "flow_time_completed_s": -1.0,
+      "time_in_system_all_s": -50.8,
+      "overlapping_steps_per_case": -23.3
+    }
+  },
+  "kpis": {
+    "completed_cases": {
+      "mean": 2.833,
+      "pi_lo": 0.0,
+      "pi_hi": 6.275,
+      "gt": 3,
+      "bias_pct": -5.556,
+      "pi_covered": true
+    },
+    "cases_entered": {
+      "mean": 27.067,
+      "pi_lo": 16.0,
+      "pi_hi": 39.1,
+      "gt": 18,
+      "bias_pct": 50.37,
+      "pi_covered": true
+    },
+    "wip_at_T": {
+      "mean": 24.233,
+      "pi_lo": 14.725,
+      "pi_hi": 36.55,
+      "gt": 15,
+      "bias_pct": 61.556,
+      "pi_covered": true
+    },
+    "flow_time_completed_s": {
+      "mean": 650.402,
+      "pi_lo": 453.653,
+      "pi_hi": 1017.477,
+      "gt": 657.139,
+      "bias_pct": -1.025,
+      "pi_covered": true
+    },
+    "time_in_system_all_s": {
+      "mean": 326.007,
+      "pi_lo": 259.794,
+      "pi_hi": 454.019,
+      "gt": 662.034,
+      "bias_pct": -50.757,
+      "pi_covered": false
+    },
+    "failure_rate": {
+      "mean": 0.046,
+      "pi_lo": 0.023,
+      "pi_hi": 0.068,
+      "gt": 0.042,
+      "bias_pct": 9.99,
+      "pi_covered": true
+    },
+    "overlapping_steps_per_case": {
+      "mean": 1.279,
+      "pi_lo": 0.27,
+      "pi_hi": 2.0,
+      "gt": 1.667,
+      "bias_pct": -23.27,
+      "pi_covered": true
+    },
+    "idle_s": {
+      "mean": 122.954,
+      "pi_lo": 0.0,
+      "pi_hi": 470.334,
+      "gt": 242.631,
+      "bias_pct": -49.325,
+      "pi_covered": true
+    },
+    "activity_mape": {
+      "mean": 20.904,
+      "pi_lo": 9.562,
+      "pi_hi": 38.739
+    },
+    "activity_coverage": {
+      "mean": 0.895,
+      "pi_lo": 0.736,
+      "pi_hi": 0.964
+    },
+    "variant_jsd": {
+      "mean": 0.087,
+      "pi_lo": 0.022,
+      "pi_hi": 0.183
+    },
+    "utilization_mae_pp": {
+      "mean": 7.476,
+      "pi_lo": 5.012,
+      "pi_hi": 11.621
+    },
+    "mean_wip": {
+      "mean": 5.674,
+      "pi_lo": 2.534,
+      "pi_hi": 14.769,
+      "gt": 7.099,
+      "bias_pct": -20.072,
+      "pi_covered": true
+    }
+  },
+  "waiting_by_class_s": {
+    "dm": {
+      "observed": 4.1,
+      "sim": 0.0
+    },
+    "hbw": {
+      "observed": 289.0,
+      "sim": 152.6
+    },
+    "hw": {
+      "observed": 3.9,
+      "sim": 0.2
+    },
+    "mm": {
+      "observed": 6.2,
+      "sim": 0.1
+    },
+    "ov": {
+      "observed": 6.2,
+      "sim": 3.0
+    },
+    "pm": {
+      "observed": 3.2,
+      "sim": 0.2
+    },
+    "sm": {
+      "observed": 2.7,
+      "sim": 3.7
+    },
+    "vgr": {
+      "observed": 26.4,
+      "sim": 15.5
+    },
+    "wt": {
+      "observed": 5.5,
+      "sim": 0.6
+    }
+  },
+  "idle_by_class_s": {
+    "dm": {
+      "observed": 2.7,
+      "sim": 0.0
+    },
+    "hbw": {
+      "observed": 18.5,
+      "sim": 44.8
+    },
+    "hw": {
+      "observed": 3.4,
+      "sim": 0.2
+    },
+    "mm": {
+      "observed": 6.1,
+      "sim": 0.2
+    },
+    "ov": {
+      "observed": 8.1,
+      "sim": 3.4
+    },
+    "sm": {
+      "observed": 2.6,
+      "sim": 1.5
+    },
+    "vgr": {
+      "observed": 193.8,
+      "sim": 73.6
+    },
+    "wt": {
+      "observed": 8.2,
+      "sim": 0.3
+    }
+  },
+  "release_spacing_median_s": {
+    "observed": 2.0,
+    "sim": 1.4
+  },
+  "utilization": {
+    "dm_2": {
+      "observed": 0.026,
+      "sim": 0.022
+    },
+    "hbw_1": {
+      "observed": 0.171,
+      "sim": 0.116
+    },
+    "hbw_2": {
+      "observed": 0.407,
+      "sim": 0.671
+    },
+    "hw_1": {
+      "observed": 0.068,
+      "sim": 0.015
+    },
+    "mm_1": {
+      "observed": 0.061,
+      "sim": 0.055
+    },
+    "mm_2": {
+      "observed": 0.031,
+      "sim": 0.05
+    },
+    "ov_1": {
+      "observed": 0.156,
+      "sim": 0.288
+    },
+    "ov_2": {
+      "observed": 0.056,
+      "sim": 0.073
+    },
+    "pm_1": {
+      "observed": 0.053,
+      "sim": 0.025
+    },
+    "sm_1": {
+      "observed": 0.053,
+      "sim": 0.066
+    },
+    "sm_2": {
+      "observed": 0.103,
+      "sim": 0.109
+    },
+    "vgr_1": {
+      "observed": 0.514,
+      "sim": 0.389
+    },
+    "vgr_2": {
+      "observed": 0.237,
+      "sim": 0.439
+    },
+    "wt_1": {
+      "observed": 0.076,
+      "sim": 0.103
+    },
+    "wt_2": {
+      "observed": 0.061,
+      "sim": 0.103
+    }
+  },
+  "distances": {
+    "cycle_time_emd_s": 79.297,
+    "arrival_emd_s": 261.329,
+    "bigram_jsd": 0.128
+  },
+  "findings": [
+    "time_in_system_all_s: sim mean 326 vs observed 662 (bias -51%), observed value outside the 95% PI [260, 454]",
+    "activity coverage 0.89: some observed activities are missing in some replications (rare branches)",
+    "activity duration MAPE 21%; worst: /sm/sort 85%, /hw/human_review 16%, /mm/deburr 6%",
+    "variant mix JSD 0.087 > 0.05",
+    "mean waiting at mm: sim 0 s vs observed 6 s",
+    "idle/wait time per completed case before vgr steps: sim 74 s vs observed 194 s",
+    "largest utilisation deviations (pp): hbw_2 26, vgr_2 20, ov_1 13"
+  ]
+}

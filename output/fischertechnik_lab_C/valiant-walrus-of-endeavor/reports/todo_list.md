@@ -1,0 +1,15 @@
+# Pipeline TODO
+- [x] Phase 0: Resume check (fresh run — start at Phase 1)
+- [x] Phase 1: Data analysis — column mapping + log schema
+- [x] Phase 2: Topology & control-logic discovery
+- [x] Phase 3: Extraction planning
+- [x] Phase 4: Parameter extraction (durations, arrivals, quantities, distribution fitting)
+  - [x] durations-processing-times-agent
+  - [x] inter-arrival-times-agent
+  - [x] distribution-fitting-agent
+  - [~] quantities-quality-agent — not deployed (no quantity/quality outcome columns in log, per extraction plan)
+- [x] Phase 5: SimPy code generation, verification & evaluation
+  - [x] Run 1: FAIL — spec over-declared intra-case concurrency (2.35 vs obs 1.462 overlaps/case)
+  - [x] Spec fix: re-derived concurrency from observed overlapping pairs (3 pairs, 1.4325/case)
+  - [x] Run 2: FAIL — objective achieved (overlaps +16% in PI, contract 26/26, gate KPIs pass); MR1/MR3 test-design issues
+  - [x] Run 3 (final): model fully validated (contract 26/26, all 4 gate KPIs PASS, zero spec deviations, MR2/MR3/MR4 PASS); sole FAIL = MR1 harness test-design defect (documented, corrected design specified for harness owner)

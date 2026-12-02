@@ -1,0 +1,11 @@
+# Pipeline Todo List
+- [x] Phase 0: Resume check (fresh run — no reports/spec)
+- [x] Phase 1: Data analysis — column mapping + log schema
+- [x] Phase 2: Topology & control-logic discovery
+- [x] Phase 3: Extraction planning
+- [x] Phase 4: Parameter extraction
+  - [x] durations-processing-times-agent (E1+E2+E4) — report exists, spec `activities` present
+  - [x] inter-arrival-times-agent (E3) — report exists, spec `arrivals` present
+  - [x] quantities-quality-agent — SKIPPED per plan (quantity const 1, no quality columns)
+  - [x] distribution-fitting-agent (E5) — report written, spec `activities`+`arrivals` finalised, no warnings
+- [ ] Phase 5: SimPy code generation, verification & evaluation

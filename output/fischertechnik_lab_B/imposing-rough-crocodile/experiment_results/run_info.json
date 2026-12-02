@@ -1,0 +1,86 @@
+{
+  "run_name": "imposing-rough-crocodile",
+  "dataset": "fischertechnik_lab_B",
+  "replication_index": 1,
+  "total_replications": 1,
+  "data_path": "data/fischertechnik_lab_B/block-B.csv",
+  "status": "success",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-11-07T01:50:57.243398+00:00",
+  "finished_at": "2026-11-07T03:01:01.139542+00:00",
+  "elapsed_seconds": 4199,
+  "elapsed_str": "1:09:58",
+  "run_dir": "output/fischertechnik_lab_B/imposing-rough-crocodile",
+  "model": "qwen3.6-27b",
+  "model_info": {
+    "name": "qwen3.6-27b",
+    "base_url": "http://gpu01:41437/v1",
+    "checkpoint": "Qwen/Qwen3.6-27b",
+    "codegen_mode": "compiler",
+    "compiler_concurrency_join": "end",
+    "evidence_policy": "binding",
+    "context_clear_trigger_tokens": 40000,
+    "run_python_limit_per_subagent_call": 8,
+    "server_job": "506799",
+    "generation": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "max_tokens": 49152,
+      "extra_body": {
+        "top_k": 20,
+        "thinking_token_budget": 8192,
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    "served": {
+      "id": "qwen3.6-27b",
+      "root": "Qwen/Qwen3.6-27b",
+      "max_model_len": 131072,
+      "owned_by": "vllm",
+      "created": 1794016258
+    }
+  },
+  "telemetry_totals": {
+    "model_calls": 143.0,
+    "model_latency_s": 4921.83,
+    "input_tokens": 3272126.0,
+    "output_tokens": 103441.0,
+    "reasoning_tokens": 40381.0,
+    "tool_calls": 162.0,
+    "tool_latency_s": 5489.91,
+    "tool_errors": 2.0
+  },
+  "telemetry_events": {},
+  "spec_sections": {
+    "log_schema": true,
+    "window": true,
+    "resources": true,
+    "activities": true,
+    "variants": true,
+    "arrivals": true,
+    "control_policies": true,
+    "initial_state": true,
+    "assumptions": true
+  },
+  "context_file": "data/fischertechnik_lab_B/user_context.md",
+  "evaluation_report_written": true,
+  "resumed": false,
+  "decision_gate": {
+    "deviations": [
+      "concurrent_pairs"
+    ],
+    "kept": [],
+    "reverted": [
+      "concurrent_pairs"
+    ],
+    "not_gated": [],
+    "losses": {
+      "spec": 21.0,
+      "default": 20.1,
+      "revert:concurrent_pairs": 20.1
+    }
+  }
+}

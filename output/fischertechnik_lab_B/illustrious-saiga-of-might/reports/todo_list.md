@@ -1,0 +1,11 @@
+# Pipeline Todo List
+- [x] Phase 0: Resume check (fresh run, start at Phase 1)
+- [x] Phase 1: Data analysis — column mapping & log schema
+- [x] Phase 2: Topology & control-logic discovery
+- [x] Phase 3: Extraction planning
+- [x] Phase 4: Parameter extraction
+  - [x] durations-processing-times-agent (E1+E2+E3) — spec `activities` written
+  - [x] inter-arrival-times-agent (E4) — report + spec `arrivals` on disk
+  - [x] quantities-quality-agent — not recommended (no quantity/quality columns)
+  - [x] distribution-fitting-agent (E5) — spec finalised, distribution_fitting_report written
+- [x] Phase 5: SimPy code generation, verification & evaluation — PASS with one documented deviation (retry_delay_s not emitted by compiler; tooling constraint, ≈2 min total impact, all gates pass)

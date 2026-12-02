@@ -1,0 +1,12 @@
+# Pipeline Todo List
+- [x] Phase 0: Resume check (resume at Phase 4)
+- [x] Phase 1: Data analysis — column mapping + log schema
+- [x] Phase 2: Topology & control-logic discovery
+- [x] Phase 3: Extraction planning
+- [x] Phase 4: Parameter extraction
+  - [x] durations-processing-times-agent (spec activities + report)
+  - [x] inter-arrival-times-agent (spec arrivals + report)
+  - [~] quantities-quality-agent (not recommended — no quantity/quality columns)
+  - [x] distribution-fitting-agent (spec finalised + report; no deviations vs evidence)
+- [x] Phase 5: SimPy code generation, verification & evaluation
+  - [x] Verdict: PARTIAL (contract 25/25, 3/4 metamorphic, KPIs within tolerance except overlapping_steps_per_case −22% — spec decision, logged)

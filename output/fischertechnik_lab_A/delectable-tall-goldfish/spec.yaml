@@ -1,0 +1,78 @@
+# Simulation Specification — Fischertechnik Lab A
+# Generated from event log analysis
+
+log_schema:
+  # Layout type: lifecycle (one activity instance spans multiple rows)
+  layout: lifecycle
+
+  # Core identifiers
+  case_col: case
+  activity_col: "concept:name"
+  resource_col: "org:resource"
+  variant_col: process_model_id
+
+  # Lifecycle mapping
+  lifecycle_col: "lifecycle:transition"
+  instance_col: event_id
+  enabled_value: scheduled      # Queue entry / request
+  start_value: start            # Service start
+  complete_value: complete      # Service completion
+
+  # Timestamps
+  start_col: "time:timestamp"   # Timestamp of each lifecycle transition
+  end_col: null                 # Derived from complete row's time:timestamp
+
+  # Outcome
+  state_col: "lifecycle:state"
+  success_values:
+    - success
+  failure_values:
+    - failure
+
+  # Duration computation note
+  # Actual duration is computed from the 'start' transition row only:
+  #   actual_duration = operation_end_time - time:timestamp
+  #   (where lifecycle:transition == 'start')
+  # The complete_service_time column is NOT used.
+
+  # Dataset metadata
+  source_file: work_files/eventlog.parquet
+  cleaned_file: work_files/eventlog_cleaned.parquet
+  total_rows: 576
+  activity_instances: 192
+  cases: 18
+  activities: 20
+  resources: 15
+  variants: 9
+  success_count: 184
+  failure_count: 8
+
+  # Parsed parameter columns (from original 'parameters' string-dict)
+  parameter_columns:
+    - start_position
+    - end_position
+    - quantity
+    - workpiece_size
+    - workpiece_thickness
+    - hbw_slot
+    - use_nfc
+    - temper_intensity
+    - sorting_machine_ejection_position
+
+  # Retained reference columns
+  reference_columns:
+    - planned_operation_time
+    - response_status_code
+    - operation_end_time
+
+  # Excluded columns
+  excluded_columns:
+    - human_workstation_green_button_pressed
+    - SubProcessID
+    - current_task
+    - requested_service_url
+    - unsatisfied_condition_description
+    - complete_service_time
+    - "case:concept:name"
+    - "identifier:id"
+    - parameters

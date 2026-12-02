@@ -1,0 +1,30 @@
+# Simulation Specification — Fischertechnik Lab C
+
+## log_schema
+
+log_layout: lifecycle
+case_col: case
+activity_col: "concept:name"
+resource_col: "org:resource"
+start_col: "time:timestamp"
+end_col: operation_end_time
+variant_col: process_model_id
+lifecycle_col: "lifecycle:transition"
+instance_col: "identifier:id"
+enabled_value: scheduled
+start_value: start
+complete_value: complete
+state_col: "lifecycle:state"
+success_values:
+  - success
+failure_values:
+  - failure
+
+# Service time = operation_end_time − time:timestamp (on the 'start' row)
+# Waiting time = time:timestamp (on 'start' row) − time:timestamp (on 'scheduled' row)
+
+## window
+
+t0: "2021-07-01T18:48:23.227456+00:00"
+T: "2021-07-01T20:19:52.734000+00:00"
+duration_seconds: 5461.506544
